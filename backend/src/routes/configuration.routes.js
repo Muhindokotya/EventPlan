@@ -44,6 +44,59 @@ function estimateServicePrice(service, guestCount) {
   return Number(basePrice.toFixed(2));
 }
 
+function selectServicesForPackage(services, limit, packageKey) {
+  if (!Array.isArray(services) || services.length === 0 || limit <= 0) {
+    return [];
+  }
+
+  const ordered = [...services].sort((a, b) => {
+    const rankDiff = Number(a.rank_order ?? 0) - Number(b.rank_order ?? 0);
+    if (rankDiff !== 0) {
+      return packageKey === "COMFORT" ? -rankDiff : rankDiff;
+    }
+    const priceA = Number(a.reference_price ?? 0);
+    const priceB = Number(b.reference_price ?? 0);
+    return packageKey === "COMFORT" ? priceB - priceA : priceA - priceB;
+  });
+
+  const chosen = [];
+  const usedCategories = new Set();
+  const usedIds = new Set();
+
+  // Passe 1 : 1 service maximum par catégorie pour diversifier le package
+  for (const srv of ordered) {
+    if (chosen.length >= limit) break;
+    if (usedCategories.has(srv.category_id)) continue;
+    chosen.push(srv);
+    usedCategories.add(srv.category_id);
+    usedIds.add(srv.id);
+  }
+
+  // Passe 2 : compléter jusqu'à `limit` si d'autres services éligibles restent disponibles
+  for (const srv of ordered) {
+    if (chosen.length >= limit) break;
+    if (usedIds.has(srv.id)) continue;
+    chosen.push(srv);
+    usedIds.add(srv.id);
+  }
+
+  return chosen;
+}
+
+function buildBudgetExplanation(pkgLabel, count, totalCost, budgetMax, env, guestCount) {
+  if (count === 0) {
+    return `Aucun service approuvé ne correspond exactement à ${guestCount} invités (${env}). Plan logistique généré.`;
+  }
+
+  const diff = Number((totalCost - budgetMax).toFixed(2));
+  if (diff <= 0) {
+    const margin = Math.abs(diff).toFixed(2);
+    return `Package ${pkgLabel} (${count} service(s)) dans le budget max de ${budgetMax.toFixed(2)} (marge restante : ${margin}).`;
+  }
+
+  return `Package ${pkgLabel} (${count} service(s)) dépasse le budget max de ${budgetMax.toFixed(2)} de ${diff.toFixed(2)}.`;
+}
+
 // POST /api/configurations : crée la demande + génère ESSENTIAL et COMFORT
 router.post("/", requireAuth, async (req, res) => {
   const client = await pool.connect();
@@ -125,7 +178,7 @@ router.post("/", requireAuth, async (req, res) => {
     const generatedReports = [];
 
     for (const pkg of packageDefs) {
-      const chosen = eligibleServices.slice(0, pkg.limit);
+      const chosen = selectServicesForPackage(eligibleServices, pkg.limit, pkg.key);
       let totalCost = 0;
       const pricedItems = chosen.map((srv) => {
         const snapshotPrice = estimateServicePrice(srv, guestCount);
@@ -133,13 +186,14 @@ router.post("/", requireAuth, async (req, res) => {
         return { service_id: srv.id, snapshot_price: snapshotPrice };
       });
 
-      const withinBudget = totalCost <= budgetMax;
-      const explanation =
-        chosen.length === 0
-          ? `Aucun service approuvé ne correspond exactement à ${guestCount} invités (${env}). Plan logistique généré.`
-          : withinBudget
-            ? `Package ${pkg.label} (${chosen.length} service(s)) dans le budget max de ${budgetMax.toFixed(2)}.`
-            : `Package ${pkg.label} (${chosen.length} service(s)) dépasse légèrement le budget max de ${budgetMax.toFixed(2)}.`;
+      const explanation = buildBudgetExplanation(
+        pkg.label,
+        chosen.length,
+        totalCost,
+        budgetMax,
+        env,
+        guestCount
+      );
 
       const reportRes = await client.query(
         `INSERT INTO recommendation_reports (

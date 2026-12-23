@@ -1,5 +1,16 @@
 const jwt = require("jsonwebtoken");
 
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("JWT_SECRET must be set in production.");
+    }
+    return "dev_secret_change_me";
+  }
+  return secret;
+}
+
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;
@@ -9,7 +20,7 @@ function requireAuth(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || "dev_secret_change_me");
+    const payload = jwt.verify(token, getJwtSecret());
     req.user = payload; // { id, role, email }
     return next();
   } catch (err) {

@@ -3,13 +3,24 @@ const jwt = require("jsonwebtoken");
 const { pool } = require("../config/db");
 
 const ALLOWED_PUBLIC_ROLES = new Set(["CLIENT", "PROVIDER"]);
-const JWT_SECRET = process.env.JWT_SECRET || "dev_secret_change_me";
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
+const PHONE_REGEX = /^[+\d\s\-()]{8,20}$/;
+
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("JWT_SECRET must be set in production.");
+    }
+    return "dev_secret_change_me";
+  }
+  return secret;
+}
 
 function signToken(user) {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role },
-    JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: JWT_EXPIRES_IN }
   );
 }
@@ -27,6 +38,30 @@ async function register(req, res) {
       return res.status(400).json({
         error: "Nom complet, email valide et mot de passe (8 caractères minimum) requis.",
       });
+    }
+
+    let businessName = null;
+    let city = null;
+    let phone = null;
+    let description = null;
+
+    if (role === "PROVIDER") {
+      businessName = String(req.body.business_name || `${fullName} Events`).trim();
+      city = String(req.body.city || "Goma").trim();
+      phone = req.body.phone ? String(req.body.phone).trim() : "";
+      description = req.body.description ? String(req.body.description).trim() : null;
+
+      if (!phone) {
+        return res.status(400).json({
+          error: "Le numéro de téléphone est obligatoire pour un prestataire.",
+        });
+      }
+
+      if (!PHONE_REGEX.test(phone)) {
+        return res.status(400).json({
+          error: "Format de numéro de téléphone invalide.",
+        });
+      }
     }
 
     const existing = await client.query("SELECT id FROM users WHERE email = $1", [email]);
@@ -47,11 +82,6 @@ async function register(req, res) {
     const user = userRes.rows[0];
 
     if (role === "PROVIDER") {
-      const businessName = String(req.body.business_name || `${fullName} Events`).trim();
-      const city = String(req.body.city || "Goma").trim();
-      const phone = req.body.phone ? String(req.body.phone).trim() : null;
-      const description = req.body.description ? String(req.body.description).trim() : null;
-
       await client.query(
         `INSERT INTO provider_profiles (user_id, business_name, city, phone, description, is_verified)
          VALUES ($1, $2, $3, $4, $5, FALSE)`,
@@ -122,7 +152,7 @@ async function me(req, res) {
   try {
     const result = await pool.query(
       `SELECT u.id, u.full_name, u.email, u.role, u.created_at,
-              p.id AS provider_profile_id, p.business_name, p.city, p.is_verified
+              p.id AS provider_profile_id, p.business_name, p.city, p.phone, p.is_verified
        FROM users u
        LEFT JOIN provider_profiles p ON p.user_id = u.id
        WHERE u.id = $1`,

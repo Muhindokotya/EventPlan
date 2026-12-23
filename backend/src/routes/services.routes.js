@@ -3,6 +3,14 @@ const router = express.Router();
 const { pool } = require("../config/db");
 const { requireAuth, requireRole } = require("../middleware/auth");
 
+function parseStrictBoolean(value, defaultValue = false) {
+  if (value === undefined || value === null || value === "") return defaultValue;
+  if (typeof value === "boolean") return value;
+  if (value === "true" || value === 1 || value === "1") return true;
+  if (value === "false" || value === 0 || value === "0") return false;
+  return null;
+}
+
 // 1. Catalogue public : uniquement APPROVED et actifs
 router.get("/", async (req, res) => {
   try {
@@ -120,6 +128,8 @@ router.post(
       const minCap = Number(min_capacity);
       const maxCap = Number(max_capacity);
       const refPrice = Number(reference_price);
+      const outdoorSuitable = parseStrictBoolean(is_outdoor_suitable, false);
+      const externalCateringAllowed = parseStrictBoolean(allows_external_catering, false);
 
       if (
         !name ||
@@ -136,11 +146,13 @@ router.post(
         !Number.isInteger(maxCap) ||
         maxCap < minCap ||
         Number.isNaN(refPrice) ||
-        refPrice < 0
+        refPrice < 0 ||
+        outdoorSuitable === null ||
+        externalCateringAllowed === null
       ) {
         return res.status(400).json({
           error:
-            "Champs requis invalides : name, description, category_id, tier_id, min_capacity, max_capacity (>= min_capacity), pricing_model, reference_price (>= 0).",
+            "Champs requis invalides : name, description, category_id, tier_id, min_capacity, max_capacity (>= min_capacity), pricing_model, reference_price (>= 0), et booléens valides pour is_outdoor_suitable / allows_external_catering.",
         });
       }
 
@@ -203,8 +215,8 @@ router.post(
           String(description).trim(),
           minCap,
           maxCap,
-          Boolean(is_outdoor_suitable),
-          Boolean(allows_external_catering),
+          outdoorSuitable,
+          externalCateringAllowed,
           String(pricing_model).trim(),
           refPrice,
         ]
