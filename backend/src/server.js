@@ -5,6 +5,7 @@ const { pool } = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
 const apiRoutes = require("./routes/configuration.routes");
 const servicesRoutes = require("./routes/services.routes");
+const providerRoutes = require("./routes/provider.routes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -17,6 +18,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/services", servicesRoutes);
 app.use("/api/configurations", apiRoutes);
+app.use("/api/providers", providerRoutes);
 
 // Gestionnaire d'erreurs global
 app.use((err, req, res, next) => {
