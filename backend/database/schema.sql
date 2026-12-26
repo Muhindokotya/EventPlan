@@ -1,15 +1,16 @@
+```sql
 -- ============================================
 -- EventPlan - Schéma relationnel 3NF (11 tables)
 -- ============================================
 
---Types ENUM
+-- Types ENUM
 CREATE TYPE user_role AS ENUM ('ADMIN', 'CLIENT', 'PROVIDER');
 CREATE TYPE pricing_model_type AS ENUM ('FLAT_FEE', 'PER_GUEST');
 CREATE TYPE approval_status_type AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
 CREATE TYPE event_environment AS ENUM ('INDOOR', 'OUTDOOR');
 CREATE TYPE package_tier_type AS ENUM ('ESSENTIAL', 'COMFORT');
 
---1. users
+-- 1. users
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     full_name VARCHAR(150) NOT NULL,
@@ -19,7 +20,7 @@ CREATE TABLE users (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
---2. provider_profiles
+-- 2. provider_profiles
 CREATE TABLE provider_profiles (
     id SERIAL PRIMARY KEY,
     user_id INT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -31,21 +32,21 @@ CREATE TABLE provider_profiles (
     is_verified BOOLEAN NOT NULL DEFAULT FALSE
 );
 
---3. categories
+-- 3. categories
 CREATE TABLE categories (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL,
     description TEXT
 );
 
---4. tiers
+-- 4. tiers
 CREATE TABLE tiers (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) UNIQUE NOT NULL,
     rank_order INT NOT NULL UNIQUE
 );
 
---5. services
+-- 5. services
 CREATE TABLE services (
     id SERIAL PRIMARY KEY,
     provider_id INT NOT NULL REFERENCES provider_profiles(id) ON DELETE CASCADE,
@@ -56,6 +57,7 @@ CREATE TABLE services (
     min_capacity INT NOT NULL CHECK (min_capacity >= 0),
     max_capacity INT NOT NULL CHECK (max_capacity >= min_capacity),
     is_outdoor_suitable BOOLEAN NOT NULL,
+    is_indoor_suitable BOOLEAN NOT NULL DEFAULT TRUE,
     allows_external_catering BOOLEAN NOT NULL,
     pricing_model pricing_model_type NOT NULL,
     reference_price DECIMAL(10, 2) NOT NULL CHECK (reference_price >= 0),
@@ -63,7 +65,7 @@ CREATE TABLE services (
     is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
---6. external_links
+-- 6. external_links
 CREATE TABLE external_links (
     id SERIAL PRIMARY KEY,
     service_id INT NOT NULL REFERENCES services(id) ON DELETE CASCADE,
@@ -71,7 +73,7 @@ CREATE TABLE external_links (
     url VARCHAR(500) NOT NULL
 );
 
---7. configuration_requests
+-- 7. configuration_requests
 CREATE TABLE configuration_requests (
     id SERIAL PRIMARY KEY,
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -82,7 +84,7 @@ CREATE TABLE configuration_requests (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
---8. recommendation_reports
+-- 8. recommendation_reports
 CREATE TABLE recommendation_reports (
     id SERIAL PRIMARY KEY,
     request_id INT NOT NULL REFERENCES configuration_requests(id) ON DELETE CASCADE,
@@ -91,7 +93,7 @@ CREATE TABLE recommendation_reports (
     explanation TEXT NOT NULL
 );
 
---9. report_items
+-- 9. report_items
 CREATE TABLE report_items (
     id SERIAL PRIMARY KEY,
     report_id INT NOT NULL REFERENCES recommendation_reports(id) ON DELETE CASCADE,
@@ -99,7 +101,7 @@ CREATE TABLE report_items (
     snapshot_price DECIMAL(10, 2) NOT NULL CHECK (snapshot_price >= 0)
 );
 
- --10. organizational_plans
+-- 10. organizational_plans
 CREATE TABLE organizational_plans (
     id SERIAL PRIMARY KEY,
     report_id INT UNIQUE NOT NULL REFERENCES recommendation_reports(id) ON DELETE CASCADE,
@@ -110,7 +112,7 @@ CREATE TABLE organizational_plans (
     dday_schedule JSONB NOT NULL
 );
 
---11. Données initiales (tiers obligatoires)
+-- 11. Données initiales (tiers obligatoires)
 INSERT INTO tiers (name, rank_order) VALUES
     ('BUDGET', 1),
     ('STANDARD', 2),
@@ -121,3 +123,4 @@ INSERT INTO categories (name, description) VALUES
     ('Catering', 'Services traiteur et restauration'),
     ('Audio', 'Sonorisation et éclairage'),
     ('Decoration', 'Décoration et scénographie');
+```

@@ -1,0 +1,2 @@
+ALTER TABLE services
+ADD COLUMN is_indoor_suitable BOOLEAN NOT NULL DEFAULT TRUE;
