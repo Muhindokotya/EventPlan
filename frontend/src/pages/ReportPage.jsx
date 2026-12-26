@@ -1,11 +1,13 @@
+
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
 import { configurationsApi } from "../services/api";
 
 function normalizeReportPayload(raw) {
   const container = raw?.data || raw || {};
   const request = container.request || container.configuration || container;
+
   const reports = Array.isArray(container.reports)
     ? container.reports
     : Array.isArray(request?.reports)
@@ -15,57 +17,98 @@ function normalizeReportPayload(raw) {
   return { request, reports };
 }
 
+function getCategoryName(item) {
+  return (
+    item.category_name ||
+    item.category?.name ||
+    item.category ||
+    "—"
+  );
+}
+
+function getProviderName(item) {
+  return (
+    item.provider_name ||
+    item.provider?.business_name ||
+    item.provider?.name ||
+    item.business_name ||
+    "—"
+  );
+}
+
 export function ReportPage() {
   const { id } = useParams();
-  const location = useLocation();
-  const [data, setData] = useState(() =>
-    location.state?.result ? normalizeReportPayload(location.state.result) : null
-  );
-  const [loading, setLoading] = useState(!location.state?.result);
+
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activePackage, setActivePackage] = useState("ESSENTIAL");
 
   useEffect(() => {
     let active = true;
+
     const fetchReport = async () => {
       setLoading(true);
       setError("");
+
       try {
-        const raw = await configurationsApi.getById(id);
+        const raw = await configurationsApi.get(id);
+
         if (!active) return;
+
         const normalized = normalizeReportPayload(raw);
         setData(normalized);
+
         if (normalized.reports.length > 0) {
           const hasEssential = normalized.reports.some(
-            (r) => String(r.package_type).toUpperCase() === "ESSENTIAL"
+            (report) =>
+              String(report.package_type).toUpperCase() === "ESSENTIAL"
           );
-          setActivePackage(hasEssential ? "ESSENTIAL" : normalized.reports[0].package_type);
+
+          setActivePackage(
+            hasEssential
+              ? "ESSENTIAL"
+              : String(normalized.reports[0].package_type).toUpperCase()
+          );
         }
       } catch (err) {
-        if (active) setError(err.message || "Unable to load report");
+        if (active) {
+          setError(err.message || "Unable to load report");
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
+
     fetchReport();
+
     return () => {
       active = false;
     };
   }, [id]);
 
-  const { request, reports } = data || { request: null, reports: [] };
+  const { request, reports } = data || {
+    request: null,
+    reports: [],
+  };
 
   const currentReport = useMemo(() => {
     if (!reports.length) return null;
+
     return (
-      reports.find((r) => String(r.package_type).toUpperCase() === activePackage) ||
-      reports[0]
+      reports.find(
+        (report) =>
+          String(report.package_type).toUpperCase() === activePackage
+      ) || reports[0]
     );
   }, [reports, activePackage]);
 
   const budgetMax = Number(request?.budget_max || 0);
   const totalCost = Number(currentReport?.total_estimated_cost || 0);
   const remainingBudget = budgetMax - totalCost;
+
   const items = Array.isArray(currentReport?.items)
     ? currentReport.items
     : Array.isArray(currentReport?.report_items)
@@ -74,18 +117,24 @@ export function ReportPage() {
 
   const collectedLinks = useMemo(() => {
     const list = [];
-    items.forEach((it) => {
-      const links = it.external_links || it.service?.external_links || [];
-      links.forEach((lnk, i) => {
-        if (lnk?.url) {
+
+    items.forEach((item) => {
+      const links =
+        item.external_links ||
+        item.service?.external_links ||
+        [];
+
+      links.forEach((link, index) => {
+        if (link?.url) {
           list.push({
-            key: `${it.id || it.service_id || "item"}-${lnk.id || i}`,
-            label: `${it.service_name || it.name || "Service"} — ${lnk.label || "Link"}`,
-            url: lnk.url,
+            key: `${item.id || item.service_id || "item"}-${link.id || index}`,
+            label: `${item.service_name || item.name || "Service"} — ${link.label || "Link"}`,
+            url: link.url,
           });
         }
       });
     });
+
     return list;
   }, [items]);
 
@@ -94,46 +143,98 @@ export function ReportPage() {
       screenId="W-07 · RecommendationReportView"
       useCase="generate + compare + save (US-11, US-12, US-15)"
     >
-      <div className="card" style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+      <div
+        className="card"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
         <div>
           <strong>Request #{request?.id || id}</strong>
+
           {request && (
-            <span style={{ color: "var(--text-muted)", marginLeft: 10 }}>
-              Budget: ${budgetMax.toLocaleString()} · Guests: {request.guest_count ?? "—"} ·{" "}
-              {request.event_type || "—"} · {request.environment || "—"}
+            <span
+              style={{
+                color: "var(--text-muted)",
+                marginLeft: 10,
+              }}
+            >
+              Budget: ${budgetMax.toLocaleString()} ·
+              {" "}Guests: {request.guest_count ?? "—"} ·
+              {" "}{request.event_type || "—"} ·
+              {" "}{request.environment || "—"}
             </span>
           )}
         </div>
+
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <span className="badge badge-approved">Saved automatically</span>
-          <Link className="btn btn-sm" to="/configurations">New request</Link>
-          <Link className="btn btn-sm" to="/configurations">My configurations</Link>
+          <span className="badge badge-approved">
+            Saved automatically
+          </span>
+
+          <Link className="btn btn-sm" to="/configurations">
+            New request
+          </Link>
+
+          <Link className="btn btn-sm" to="/configurations">
+            My configurations
+          </Link>
         </div>
       </div>
 
       {error && (
-        <div className="notice-amber" style={{ marginBottom: 16, borderLeftColor: "#9f1d1d" }}>
+        <div
+          className="notice-amber"
+          style={{
+            marginBottom: 16,
+            borderLeftColor: "#9f1d1d",
+          }}
+        >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="card">Loading recommendation report...</div>
+        <div className="card">
+          Loading recommendation report...
+        </div>
       ) : !currentReport ? (
         <div className="card">
-          <h2 style={{ marginTop: 0 }}>No report available</h2>
-          <Link className="btn btn-primary btn-sm" to="/configurations">Back to configurator</Link>
+          <h2 style={{ marginTop: 0 }}>
+            No report available
+          </h2>
+
+          <Link
+            className="btn btn-primary btn-sm"
+            to="/configurations"
+          >
+            Back to configurator
+          </Link>
         </div>
       ) : (
         <>
-          <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              marginBottom: 16,
+              flexWrap: "wrap",
+            }}
+          >
             {["ESSENTIAL", "COMFORT"].map((pkg) => {
               const exists = reports.some(
-                (r) => String(r.package_type).toUpperCase() === pkg
+                (report) =>
+                  String(report.package_type).toUpperCase() === pkg
               );
-              if (!exists && reports.length >= 2) return null;
+
+              if (!exists) return null;
+
               const isActive =
                 String(currentReport.package_type).toUpperCase() === pkg;
+
               return (
                 <button
                   key={pkg}
@@ -149,14 +250,29 @@ export function ReportPage() {
             })}
           </div>
 
-          <section className="grid-3" style={{ gridTemplateColumns: "2fr 1fr" }}>
+          <section
+            className="grid-3"
+            style={{ gridTemplateColumns: "2fr 1fr" }}
+          >
             <div className="card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 12,
+                }}
+              >
                 <h1 style={{ margin: 0, fontSize: 20 }}>
-                  {currentReport.package_type === "COMFORT" ? "Comfort Pack" : "Essential Pack"}
+                  {String(currentReport.package_type).toUpperCase() === "COMFORT"
+                    ? "Comfort Pack"
+                    : "Essential Pack"}
                 </h1>
+
                 <span className="badge">
-                  {currentReport.score != null ? `Score ${currentReport.score} / 100` : "Rule-based"}
+                  {currentReport.score != null
+                    ? `Score ${currentReport.score} / 100`
+                    : "Rule-based"}
                 </span>
               </div>
 
@@ -170,40 +286,72 @@ export function ReportPage() {
                     <th>Cost</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {items.length === 0 ? (
                     <tr>
-                      <td colSpan="5" style={{ color: "var(--text-muted)" }}>
+                      <td
+                        colSpan="5"
+                        style={{ color: "var(--text-muted)" }}
+                      >
                         No itemized services returned for this snapshot.
                       </td>
                     </tr>
                   ) : (
-                    items.map((item, idx) => (
-                      <tr key={item.id || idx}>
-                        <td>{item.category_name || item.category || "—"}</td>
-                        <td>{item.service_name || item.name || "—"}</td>
-                        <td>{item.provider_name || item.business_name || "—"}</td>
-                        <td style={{ fontFamily: "var(--font-mono)", fontSize: 12 }}>
+                    items.map((item, index) => (
+                      <tr key={item.id || item.service_id || index}>
+                        <td>{getCategoryName(item)}</td>
+
+                        <td>
+                          {item.service_name || item.name || "—"}
+                        </td>
+
+                        <td>{getProviderName(item)}</td>
+
+                        <td
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: 12,
+                          }}
+                        >
                           {item.pricing_model || "FLAT_FEE"}
                         </td>
-                        <td style={{ fontFamily: "var(--font-mono)" }}>
-                          ${Number(item.snapshot_price ?? item.cost ?? 0).toFixed(2)}
+
+                        <td
+                          style={{ fontFamily: "var(--font-mono)" }}
+                        >
+                          $
+                          {Number(
+                            item.snapshot_price ?? item.cost ?? 0
+                          ).toFixed(2)}
                         </td>
                       </tr>
                     ))
                   )}
-                  <tr style={{ background: "var(--bg-subtle)", fontWeight: 700 }}>
+
+                  <tr
+                    style={{
+                      background: "var(--bg-subtle)",
+                      fontWeight: 700,
+                    }}
+                  >
                     <td colSpan="4">Estimated total</td>
+
                     <td style={{ fontFamily: "var(--font-mono)" }}>
                       ${totalCost.toFixed(2)}
                     </td>
                   </tr>
+
                   <tr style={{ background: "var(--bg-subtle)" }}>
                     <td colSpan="4">Remaining budget</td>
+
                     <td
                       style={{
                         fontFamily: "var(--font-mono)",
-                        color: remainingBudget < 0 ? "var(--err-text)" : "var(--ok-text)",
+                        color:
+                          remainingBudget < 0
+                            ? "var(--err-text)"
+                            : "var(--ok-text)",
                         fontWeight: 600,
                       }}
                     >
@@ -214,36 +362,70 @@ export function ReportPage() {
               </table>
             </div>
 
-            <aside className="card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <aside
+              className="card"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+              }}
+            >
               <div>
-                <h2 style={{ margin: "0 0 8px", fontSize: 15 }}>WHY THIS PROPOSAL</h2>
-                <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>
+                <h2 style={{ margin: "0 0 8px", fontSize: 15 }}>
+                  WHY THIS PROPOSAL
+                </h2>
+
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 14,
+                    color: "var(--text-muted)",
+                  }}
+                >
                   {currentReport.explanation ||
                     "Generated from approved services matching capacity, environment, and budget rules."}
                 </p>
               </div>
 
-              <Link className="btn btn-primary" to={`/configurations/${id}/plan`}>
+              <Link
+                className="btn btn-primary"
+                to={`/configurations/${id}/plan`}
+              >
                 View logistical plan
               </Link>
 
               <div>
-                <h3 style={{ margin: "0 0 6px", fontSize: 14 }}>Provider external links</h3>
+                <h3 style={{ margin: "0 0 6px", fontSize: 14 }}>
+                  Provider external links
+                </h3>
+
                 {collectedLinks.length === 0 ? (
-                  <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: 13,
+                      color: "var(--text-muted)",
+                    }}
+                  >
                     Inspect the catalog to open provider contact channels.
                   </p>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    {collectedLinks.map((lnk) => (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 6,
+                    }}
+                  >
+                    {collectedLinks.map((link) => (
                       <a
-                        key={lnk.key}
+                        key={link.key}
                         className="btn btn-sm"
-                        href={lnk.url}
+                        href={link.url}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {lnk.label}
+                        {link.label}
                       </a>
                     ))}
                   </div>
@@ -253,8 +435,9 @@ export function ReportPage() {
           </section>
 
           <div className="notice-amber">
-            Prices are internal reference values, not live quotes. Date availability and final price must be
-            verified directly with the provider (BR-04).
+            Prices are internal reference values, not live quotes. Date
+            availability and final price must be verified directly with
+            the provider (BR-04).
           </div>
         </>
       )}

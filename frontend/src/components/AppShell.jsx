@@ -12,11 +12,6 @@ export function AppShell({ screenId = "W-00", useCase = "", children }) {
 
   return (
     <>
-      <div className="topbar-meta">
-        <span>{screenId}</span>
-        <span>{useCase}</span>
-      </div>
-
       <header className="nav">
         <Link className="brand" to="/">
           EventPlan
