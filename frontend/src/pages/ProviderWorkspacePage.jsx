@@ -54,7 +54,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
     try {
       const [meRes, svcRes] = await Promise.all([
         apiRequest("/auth/me"),
-        servicesApi.list({ include_mine: true }).catch(() => servicesApi.list()),
+        servicesApi.mine(),
       ]);
 
       const me = meRes?.data?.user || meRes?.user || meRes || {};
@@ -175,6 +175,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
       min_capacity: Number(serviceForm.min_capacity),
       max_capacity: Number(serviceForm.max_capacity),
       is_outdoor_suitable: Boolean(serviceForm.is_outdoor_suitable),
+      is_indoor_suitable: true,
       allows_external_catering: Boolean(serviceForm.allows_external_catering),
       description: serviceForm.description.trim(),
       external_links: serviceForm.external_links
@@ -214,6 +215,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
       min_capacity: srv.min_capacity ?? 1,
       max_capacity: srv.max_capacity ?? 100,
       is_outdoor_suitable: Boolean(srv.is_outdoor_suitable),
+      is_indoor_suitable: srv.is_indoor_suitable !== false,
       allows_external_catering: Boolean(srv.allows_external_catering),
       description: srv.description || "",
       external_links:
