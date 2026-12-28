@@ -423,7 +423,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
                             <td>{srv.category_name || srv.category_id || "—"}</td>
                             <td>{srv.tier_name || srv.tier_id || "—"}</td>
                             <td className="cell-mono">
-                              ${Number(srv.reference_price || 0).toFixed(2)}
+                              {Number(srv.reference_price || 0) > 0 ? `${Number(srv.reference_price).toFixed(2)}` : "Quote required"}
                             </td>
                             <td>
                               <span className={`badge ${badgeClass}`}>{status}</span>
@@ -576,6 +576,16 @@ export function ProviderWorkspacePage({ mode = "services" }) {
                       }
                     />
                     <span>Suitable for outdoor events</span>
+                  </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={serviceForm.is_indoor_suitable}
+                      onChange={(e) =>
+                        setServiceForm((f) => ({ ...f, is_indoor_suitable: e.target.checked }))
+                      }
+                    />
+                    <span>Suitable for indoor events</span>
                   </label>
                   <label className="check-row">
                     <input
