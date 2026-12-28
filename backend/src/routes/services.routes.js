@@ -66,17 +66,7 @@ router.get("/", async (req, res) => {
   try {
     const params = [];
     let sql = serviceSelect + " WHERE s.approval_status = 'APPROVED'::approval_status_type AND s.is_active = TRUE";
-    const { q, category_id, tier_id, min_capacity, max_price, outdoor_only, external_catering, include_mine } = req.query;
-    if (include_mine === "true") {
-      // A public request cannot reveal private listings; authenticated provider view is handled below.
-      if (req.headers.authorization) {
-        try {
-          const auth = require("../middleware/auth");
-          // Public list remains approved-only; provider-owned listings are fetched in the authenticated branch below.
-          void auth;
-        } catch (_) {}
-      }
-    }
+    const { q, category_id, tier_id, min_capacity, max_price, outdoor_only, external_catering } = req.query;
     for (const [key, column] of [["category_id", "s.category_id"], ["tier_id", "s.tier_id"]]) {
       if (req.query[key] !== undefined) {
         const n = Number(req.query[key]);
