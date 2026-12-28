@@ -16,6 +16,7 @@ function createEmptyServiceForm(categories = [], tiers = []) {
     min_capacity: "1",
     max_capacity: "100",
     is_outdoor_suitable: false,
+    is_indoor_suitable: true,
     allows_external_catering: false,
     description: "",
     external_links: [{ ...EMPTY_LINK }],
@@ -175,7 +176,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
       min_capacity: Number(serviceForm.min_capacity),
       max_capacity: Number(serviceForm.max_capacity),
       is_outdoor_suitable: Boolean(serviceForm.is_outdoor_suitable),
-      is_indoor_suitable: true,
+      is_indoor_suitable: Boolean(serviceForm.is_indoor_suitable),
       allows_external_catering: Boolean(serviceForm.allows_external_catering),
       description: serviceForm.description.trim(),
       external_links: serviceForm.external_links
