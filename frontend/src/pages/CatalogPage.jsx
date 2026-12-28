@@ -162,13 +162,13 @@ export function CatalogPage() {
                 <h2 style={{ margin: "10px 0 4px", fontSize: 18 }}>{srv.name}</h2>
                 <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 10 }}>
                   {srv.provider_name || srv.business_name || "Provider"} ·{" "}
-                  {srv.city || "—"} · {srv.category_name || "Category"}
+                  {srv.provider_city || srv.city || "—"} · {srv.category_name || "Category"}
                 </div>
 
                 <p style={{ fontSize: 14, margin: "0 0 12px" }}>{srv.description || "—"}</p>
 
                 <div style={{ fontSize: 13, fontFamily: "var(--font-mono)", marginBottom: 12 }}>
-                  Ref. price: <strong>${Number(srv.reference_price || 0).toFixed(2)}</strong>
+                  Ref. price: <strong>{Number(srv.reference_price || 0) > 0 ? `${Number(srv.reference_price).toFixed(2)}` : "Price to be confirmed"}</strong>
                   <br />
                   Capacity: {srv.min_capacity ?? "—"}–{srv.max_capacity ?? "—"} guests
                 </div>
