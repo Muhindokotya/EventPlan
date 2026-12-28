@@ -29,21 +29,24 @@ CREATE TABLE provider_profiles (
     phone VARCHAR(30) NOT NULL,
     description TEXT,
     logo_url VARCHAR(255),
-    is_verified BOOLEAN NOT NULL DEFAULT FALSE
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 3. categories
 CREATE TABLE categories (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL,
-    description TEXT
+    description TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 -- 4. tiers
 CREATE TABLE tiers (
     id SERIAL PRIMARY KEY,
     name VARCHAR(50) UNIQUE NOT NULL,
-    rank_order INT NOT NULL UNIQUE
+    rank_order INT NOT NULL UNIQUE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 -- 5. services
