@@ -23,7 +23,7 @@ export function AdminWorkspacePage({ tab = "dashboard" }) {
     try {
       const [pendingRes, allRes, catRes, tierRes] = await Promise.all([
         servicesApi.pending().catch(() => []),
-        servicesApi.list().catch(() => []),
+        servicesApi.all().catch(() => []),
         apiRequest("/categories", { auth: false }).catch(() => []),
         apiRequest("/tiers", { auth: false }).catch(() => []),
       ]);

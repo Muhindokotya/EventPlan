@@ -16,6 +16,7 @@ function createEmptyServiceForm(categories = [], tiers = []) {
     min_capacity: "1",
     max_capacity: "100",
     is_outdoor_suitable: false,
+    is_indoor_suitable: true,
     allows_external_catering: false,
     description: "",
     external_links: [{ ...EMPTY_LINK }],
@@ -54,7 +55,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
     try {
       const [meRes, svcRes] = await Promise.all([
         apiRequest("/auth/me"),
-        servicesApi.list({ include_mine: true }).catch(() => servicesApi.list()),
+        servicesApi.mine(),
       ]);
 
       const me = meRes?.data?.user || meRes?.user || meRes || {};
@@ -175,6 +176,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
       min_capacity: Number(serviceForm.min_capacity),
       max_capacity: Number(serviceForm.max_capacity),
       is_outdoor_suitable: Boolean(serviceForm.is_outdoor_suitable),
+      is_indoor_suitable: Boolean(serviceForm.is_indoor_suitable),
       allows_external_catering: Boolean(serviceForm.allows_external_catering),
       description: serviceForm.description.trim(),
       external_links: serviceForm.external_links
@@ -214,6 +216,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
       min_capacity: srv.min_capacity ?? 1,
       max_capacity: srv.max_capacity ?? 100,
       is_outdoor_suitable: Boolean(srv.is_outdoor_suitable),
+      is_indoor_suitable: srv.is_indoor_suitable !== false,
       allows_external_catering: Boolean(srv.allows_external_catering),
       description: srv.description || "",
       external_links:
@@ -420,7 +423,7 @@ export function ProviderWorkspacePage({ mode = "services" }) {
                             <td>{srv.category_name || srv.category_id || "—"}</td>
                             <td>{srv.tier_name || srv.tier_id || "—"}</td>
                             <td className="cell-mono">
-                              ${Number(srv.reference_price || 0).toFixed(2)}
+                              {Number(srv.reference_price || 0) > 0 ? `${Number(srv.reference_price).toFixed(2)}` : "Quote required"}
                             </td>
                             <td>
                               <span className={`badge ${badgeClass}`}>{status}</span>
@@ -573,6 +576,16 @@ export function ProviderWorkspacePage({ mode = "services" }) {
                       }
                     />
                     <span>Suitable for outdoor events</span>
+                  </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={serviceForm.is_indoor_suitable}
+                      onChange={(e) =>
+                        setServiceForm((f) => ({ ...f, is_indoor_suitable: e.target.checked }))
+                      }
+                    />
+                    <span>Suitable for indoor events</span>
                   </label>
                   <label className="check-row">
                     <input

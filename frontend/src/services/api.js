@@ -1,7 +1,7 @@
 const TOKEN_KEY = "eventplan_token";
 
 const RAW_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const API_BASE_URL = RAW_BASE_URL.replace(/\/+$/, "");
 
@@ -127,6 +127,12 @@ export const servicesApi = {
   pending() {
     return apiRequest("/services/pending");
   },
+  mine() {
+    return apiRequest("/services/mine");
+  },
+  all() {
+    return apiRequest("/services/all");
+  },
   create(payload) {
     return apiRequest("/services", {
       method: "POST",
@@ -149,7 +155,7 @@ export const servicesApi = {
     return apiRequest(`/services/${id}/moderate`, {
       method: "PATCH",
       body: {
-        approval_status: approvalStatus,
+        status: approvalStatus,
         ...(rejectionReason ? { rejection_reason: rejectionReason } : {}),
       },
     });

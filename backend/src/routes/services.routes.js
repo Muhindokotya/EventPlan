@@ -3,333 +3,227 @@ const router = express.Router();
 const { pool } = require("../config/db");
 const { requireAuth, requireRole } = require("../middleware/auth");
 
-function parseStrictBoolean(value, defaultValue = false) {
-  if (value === undefined || value === null || value === "") return defaultValue;
+function bool(value, fallback = false) {
+  if (value === undefined || value === null || value === "") return fallback;
   if (typeof value === "boolean") return value;
-  if (value === "true" || value === 1 || value === "1") return true;
-  if (value === "false" || value === 0 || value === "0") return false;
+  if (["true", "1", 1].includes(value)) return true;
+  if (["false", "0", 0].includes(value)) return false;
   return null;
 }
 
-// 1. Catalogue public : uniquement APPROVED et actifs
+function validateService(body) {
+  const categoryId = Number(body.category_id);
+  const tierId = Number(body.tier_id);
+  const min = Number(body.min_capacity);
+  const max = Number(body.max_capacity);
+  const price = Number(body.reference_price);
+  const outdoor = bool(body.is_outdoor_suitable);
+  const indoor = bool(body.is_indoor_suitable, true);
+  const external = bool(body.allows_external_catering);
+  const pricing = String(body.pricing_model || "").toUpperCase();
+  if (!String(body.name || "").trim() || !String(body.description || "").trim() ||
+      !Number.isInteger(categoryId) || categoryId < 1 ||
+      !Number.isInteger(tierId) || tierId < 1 ||
+      !Number.isInteger(min) || min < 0 || !Number.isInteger(max) || max < min ||
+      !Number.isFinite(price) || price < 0 ||
+      !["FLAT_FEE", "PER_GUEST"].includes(pricing) ||
+      outdoor === null || indoor === null || external === null ||
+      (!outdoor && !indoor)) {
+    return { error: "Vérifiez le nom, la description, la catégorie, le niveau, les capacités, le prix, le modèle de prix et les environnements." };
+  }
+  const links = Array.isArray(body.external_links) ? body.external_links : [];
+  for (const link of links) {
+    if (!String(link.label || "").trim() || !/^https?:\/\/.+/i.test(String(link.url || "").trim())) {
+      return { error: "Chaque lien doit avoir un libellé et une URL http(s) valide." };
+    }
+  }
+  return {
+    values: {
+      categoryId, tierId, min, max, price, outdoor, indoor, external, pricing,
+      name: String(body.name).trim(),
+      description: String(body.description).trim(),
+      links: links.map((l) => ({ label: String(l.label).trim(), url: String(l.url).trim() })),
+    },
+  };
+}
+
+const serviceSelect = `
+  SELECT s.*, c.name AS category_name, t.name AS tier_name,
+         pp.business_name AS provider_name, pp.city AS provider_city,
+         pp.is_verified AS provider_verified,
+         COALESCE(el.links, '[]'::json) AS external_links
+  FROM services s
+  JOIN provider_profiles pp ON pp.id = s.provider_id
+  LEFT JOIN categories c ON c.id = s.category_id
+  LEFT JOIN tiers t ON t.id = s.tier_id
+  LEFT JOIN LATERAL (
+    SELECT json_agg(json_build_object('id', x.id, 'label', x.label, 'url', x.url) ORDER BY x.id) AS links
+    FROM external_links x WHERE x.service_id = s.id
+  ) el ON TRUE
+`;
+
 router.get("/", async (req, res) => {
   try {
-    const { category_id, tier_id, outdoor_only, external_catering } = req.query;
     const params = [];
-    let sql = `
-      SELECT
-        s.id,
-        s.provider_id,
-        s.category_id,
-        s.tier_id,
-        s.name,
-        s.description,
-        s.min_capacity,
-        s.max_capacity,
-        s.is_outdoor_suitable,
-        s.allows_external_catering,
-        s.pricing_model,
-        s.reference_price,
-        s.approval_status,
-        s.is_active,
-        pp.business_name AS provider_name,
-        pp.city AS provider_city,
-        pp.is_verified AS provider_verified
-      FROM services s
-      JOIN provider_profiles pp ON pp.id = s.provider_id
-      WHERE s.approval_status = 'APPROVED'::approval_status_type
-        AND s.is_active = TRUE
-    `;
-
-    if (category_id !== undefined) {
-      const catId = Number(category_id);
-      if (!Number.isInteger(catId) || catId <= 0) {
-        return res.status(400).json({ error: "category_id invalide." });
+    let sql = serviceSelect + " WHERE s.approval_status = 'APPROVED'::approval_status_type AND s.is_active = TRUE";
+    const { q, category_id, tier_id, min_capacity, max_price, outdoor_only, external_catering } = req.query;
+    for (const [key, column] of [["category_id", "s.category_id"], ["tier_id", "s.tier_id"]]) {
+      if (req.query[key] !== undefined) {
+        const n = Number(req.query[key]);
+        if (!Number.isInteger(n) || n < 1) return res.status(400).json({ error: key + " invalide." });
+        params.push(n); sql += " AND " + column + " = $" + params.length;
       }
-      params.push(catId);
-      sql += ` AND s.category_id = $${params.length}`;
     }
-
-    if (tier_id !== undefined) {
-      const tierId = Number(tier_id);
-      if (!Number.isInteger(tierId) || tierId <= 0) {
-        return res.status(400).json({ error: "tier_id invalide." });
-      }
-      params.push(tierId);
-      sql += ` AND s.tier_id = $${params.length}`;
+    if (q && String(q).trim()) {
+      params.push("%" + String(q).trim() + "%");
+      sql += " AND (s.name ILIKE $" + params.length + " OR s.description ILIKE $" + params.length + " OR c.name ILIKE $" + params.length + ")";
     }
-
-    if (outdoor_only === "true") {
-      sql += " AND s.is_outdoor_suitable = TRUE";
+    if (min_capacity !== undefined && min_capacity !== "") {
+      const n = Number(min_capacity);
+      if (!Number.isInteger(n) || n < 0) return res.status(400).json({ error: "min_capacity invalide." });
+      params.push(n); sql += " AND s.max_capacity >= $" + params.length;
     }
-
-    if (external_catering === "true") {
-      sql += " AND s.allows_external_catering = TRUE";
+    if (max_price !== undefined && max_price !== "") {
+      const n = Number(max_price);
+      if (!Number.isFinite(n) || n < 0) return res.status(400).json({ error: "max_price invalide." });
+      params.push(n); sql += " AND s.reference_price <= $" + params.length;
     }
-
+    if (outdoor_only === "true") sql += " AND s.is_outdoor_suitable = TRUE";
+    if (req.query.indoor_only === "true") sql += " AND s.is_indoor_suitable = TRUE";
+    if (external_catering === "true") sql += " AND s.allows_external_catering = TRUE";
     sql += " ORDER BY s.id DESC";
     const { rows } = await pool.query(sql, params);
-    return res.status(200).json({ count: rows.length, services: rows });
+    res.json({ count: rows.length, services: rows });
   } catch (err) {
-    console.error("GET /api/services error:", err);
-    return res.status(500).json({ error: "Erreur lors du chargement du catalogue." });
+    console.error("GET /api/services:", err);
+    res.status(500).json({ error: "Erreur lors du chargement du catalogue." });
   }
 });
 
-// 2. File de modération (ADMIN uniquement)
-router.get(
-  "/pending",
-  requireAuth,
-  requireRole("ADMIN"),
-  async (req, res) => {
-    try {
-      const { rows } = await pool.query(
-        `SELECT
-           s.*,
-           pp.business_name AS provider_name,
-           pp.city AS provider_city
-         FROM services s
-         JOIN provider_profiles pp ON pp.id = s.provider_id
-         WHERE s.approval_status = 'PENDING'::approval_status_type
-         ORDER BY s.id ASC`
-      );
-      return res.status(200).json({ count: rows.length, services: rows });
-    } catch (err) {
-      console.error("GET /api/services/pending error:", err);
-      return res.status(500).json({ error: "Erreur lors du chargement de la file de modération." });
-    }
+router.get("/all", requireAuth, requireRole("ADMIN"), async (_req, res) => {
+  try {
+    const { rows } = await pool.query(serviceSelect + " ORDER BY s.id DESC");
+    res.json({ count: rows.length, services: rows });
+  } catch (err) { console.error(err); res.status(500).json({ error: "Erreur chargement des services." }); }
+});
+
+router.get("/pending", requireAuth, requireRole("ADMIN"), async (_req, res) => {
+  try {
+    const { rows } = await pool.query(serviceSelect + " WHERE s.approval_status = 'PENDING'::approval_status_type ORDER BY s.id");
+    res.json({ count: rows.length, services: rows });
+  } catch (err) {
+    console.error("GET pending services:", err);
+    res.status(500).json({ error: "Erreur lors du chargement de la modération." });
   }
-);
+});
 
-// 3. Soumission d'un service par un PROVIDER (ou ADMIN avec provider_id) -> PENDING
-router.post(
-  "/",
-  requireAuth,
-  requireRole("PROVIDER", "ADMIN"),
-  async (req, res) => {
-    const client = await pool.connect();
-    try {
-      const {
-        provider_id,
-        category_id,
-        tier_id,
-        name,
-        description,
-        min_capacity,
-        max_capacity,
-        is_outdoor_suitable,
-        allows_external_catering,
-        pricing_model,
-        reference_price,
-      } = req.body;
+router.get("/mine", requireAuth, requireRole("PROVIDER", "ADMIN"), async (req, res) => {
+  try {
+    const params = [];
+    let where = "";
+    if (req.user.role !== "ADMIN") {
+      params.push(req.user.id);
+      where = " WHERE pp.user_id = $1";
+    }
+    const { rows } = await pool.query(serviceSelect + where + " ORDER BY s.id DESC", params);
+    res.json({ count: rows.length, services: rows });
+  } catch (err) {
+    console.error("GET my services:", err);
+    res.status(500).json({ error: "Erreur lors du chargement de vos services." });
+  }
+});
 
-      const catId = Number(category_id);
-      const tierId = Number(tier_id);
-      const minCap = Number(min_capacity);
-      const maxCap = Number(max_capacity);
-      const refPrice = Number(reference_price);
-      const outdoorSuitable = parseStrictBoolean(is_outdoor_suitable, false);
-      const externalCateringAllowed = parseStrictBoolean(allows_external_catering, false);
-
-      if (
-        !name ||
-        !String(name).trim() ||
-        !description ||
-        !String(description).trim() ||
-        !pricing_model ||
-        !Number.isInteger(catId) ||
-        catId <= 0 ||
-        !Number.isInteger(tierId) ||
-        tierId <= 0 ||
-        !Number.isInteger(minCap) ||
-        minCap < 0 ||
-        !Number.isInteger(maxCap) ||
-        maxCap < minCap ||
-        Number.isNaN(refPrice) ||
-        refPrice < 0 ||
-        outdoorSuitable === null ||
-        externalCateringAllowed === null
-      ) {
-        return res.status(400).json({
-          error:
-            "Champs requis invalides : name, description, category_id, tier_id, min_capacity, max_capacity (>= min_capacity), pricing_model, reference_price (>= 0), et booléens valides pour is_outdoor_suitable / allows_external_catering.",
-        });
-      }
-
-      await client.query("BEGIN");
-
-      let providerId;
-      if (req.user.role === "ADMIN" && provider_id !== undefined) {
-        providerId = Number(provider_id);
-        const checkProv = await client.query(
-          "SELECT id FROM provider_profiles WHERE id = $1",
-          [providerId]
-        );
-        if (checkProv.rows.length === 0) {
-          await client.query("ROLLBACK");
-          return res.status(404).json({ error: "Profil prestataire cible introuvable." });
-        }
-      } else {
-        const providerRes = await client.query(
-          "SELECT id FROM provider_profiles WHERE user_id = $1",
-          [req.user.id]
-        );
-        if (providerRes.rows.length === 0) {
-          await client.query("ROLLBACK");
-          return res.status(403).json({
-            error: "Profil prestataire introuvable pour ce compte.",
-          });
-        }
-        providerId = providerRes.rows[0].id;
-      }
-
-      const insertRes = await client.query(
-        `INSERT INTO services (
-           provider_id,
-           category_id,
-           tier_id,
-           name,
-           description,
-           min_capacity,
-           max_capacity,
-           is_outdoor_suitable,
-           allows_external_catering,
-           pricing_model,
-           reference_price,
-           approval_status,
-           is_active
-         )
-         VALUES (
-           $1, $2, $3, $4, $5, $6, $7, $8, $9,
-           $10::pricing_model_type,
-           $11,
-           'PENDING'::approval_status_type,
-           TRUE
-         )
-         RETURNING *`,
-        [
-          providerId,
-          catId,
-          tierId,
-          String(name).trim(),
-          String(description).trim(),
-          minCap,
-          maxCap,
-          outdoorSuitable,
-          externalCateringAllowed,
-          String(pricing_model).trim(),
-          refPrice,
-        ]
-      );
-
-      await client.query("COMMIT");
-      return res.status(201).json({
-        message: "Service soumis pour modération.",
-        service: insertRes.rows[0],
-      });
-    } catch (err) {
+router.post("/", requireAuth, requireRole("PROVIDER", "ADMIN"), async (req, res) => {
+  const checked = validateService(req.body);
+  if (checked.error) return res.status(400).json({ error: checked.error });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    let providerId;
+    if (req.user.role === "ADMIN" && req.body.provider_id !== undefined) {
+      providerId = Number(req.body.provider_id);
+    } else {
+      const p = await client.query("SELECT id FROM provider_profiles WHERE user_id = $1", [req.user.id]);
+      providerId = p.rows[0]?.id;
+    }
+    if (!Number.isInteger(providerId) || providerId < 1) {
       await client.query("ROLLBACK");
-      if (err.code === "23503") {
-        return res.status(400).json({ error: "category_id, tier_id ou provider_id inexistant." });
-      }
-      if (err.code === "22P02") {
-        return res.status(400).json({ error: "Valeur invalide pour pricing_model ou type SQL." });
-      }
-      console.error("POST /api/services error:", err);
-      return res.status(500).json({ error: "Erreur lors de la création du service." });
-    } finally {
-      client.release();
+      return res.status(403).json({ error: "Profil prestataire introuvable." });
     }
+    const v = checked.values;
+    const inserted = await client.query(
+      `INSERT INTO services (provider_id, category_id, tier_id, name, description, min_capacity, max_capacity,
+        is_outdoor_suitable, is_indoor_suitable, allows_external_catering, pricing_model, reference_price, approval_status, is_active)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::pricing_model_type,$12,'PENDING',TRUE) RETURNING *`,
+      [providerId,v.categoryId,v.tierId,v.name,v.description,v.min,v.max,v.outdoor,v.indoor,v.external,v.pricing,v.price]
+    );
+    for (const link of v.links) await client.query("INSERT INTO external_links(service_id,label,url) VALUES($1,$2,$3)", [inserted.rows[0].id,link.label,link.url]);
+    await client.query("COMMIT");
+    res.status(201).json({ message: "Service soumis pour modération.", service: inserted.rows[0] });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error("POST service:", err);
+    res.status(err.code === "23503" ? 400 : 500).json({ error: err.code === "23503" ? "Catégorie, niveau ou prestataire introuvable." : "Erreur lors de la création du service." });
+  } finally { client.release(); }
+});
+
+router.put("/:id", requireAuth, requireRole("PROVIDER", "ADMIN"), async (req, res) => {
+  const id = Number(req.params.id);
+  const checked = validateService(req.body);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Identifiant invalide." });
+  if (checked.error) return res.status(400).json({ error: checked.error });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const v = checked.values;
+    const params = [v.categoryId,v.tierId,v.name,v.description,v.min,v.max,v.outdoor,v.indoor,v.external,v.pricing,v.price,id];
+    let ownership = "";
+    if (req.user.role !== "ADMIN") { params.push(req.user.id); ownership = " AND provider_id IN (SELECT id FROM provider_profiles WHERE user_id = $" + params.length + ")"; }
+    const updated = await client.query(
+      `UPDATE services SET category_id=$1,tier_id=$2,name=$3,description=$4,min_capacity=$5,max_capacity=$6,
+       is_outdoor_suitable=$7,is_indoor_suitable=$8,allows_external_catering=$9,pricing_model=$10::pricing_model_type,
+       reference_price=$11,approval_status='PENDING'::approval_status_type WHERE id=$12` + ownership + " RETURNING *", params);
+    if (!updated.rows.length) { await client.query("ROLLBACK"); return res.status(404).json({ error: "Service introuvable ou accès refusé." }); }
+    await client.query("DELETE FROM external_links WHERE service_id=$1", [id]);
+    for (const link of v.links) await client.query("INSERT INTO external_links(service_id,label,url) VALUES($1,$2,$3)", [id,link.label,link.url]);
+    await client.query("COMMIT");
+    res.json({ message: "Service modifié et renvoyé en modération.", service: updated.rows[0] });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    console.error("PUT service:", err);
+    res.status(500).json({ error: "Erreur lors de la modification du service." });
+  } finally { client.release(); }
+});
+
+router.patch("/:id/moderate", requireAuth, requireRole("ADMIN"), async (req, res) => {
+  const id = Number(req.params.id);
+  const status = req.body.status || req.body.approval_status;
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Identifiant invalide." });
+  if (!["APPROVED","REJECTED"].includes(status)) return res.status(400).json({ error: "Statut APPROVED ou REJECTED requis." });
+  try {
+    const { rows } = await pool.query("UPDATE services SET approval_status=$1::approval_status_type WHERE id=$2 RETURNING *", [status,id]);
+    if (!rows.length) return res.status(404).json({ error: "Service introuvable." });
+    res.json({ message: "Service " + status + ".", service: rows[0] });
+  } catch (err) {
+    console.error("Moderation service:", err);
+    res.status(500).json({ error: "Erreur lors de la modération." });
   }
-);
+});
 
-// 4. Modération ADMIN : APPROVED ou REJECTED
-router.patch(
-  "/:id/moderate",
-  requireAuth,
-  requireRole("ADMIN"),
-  async (req, res) => {
-    try {
-      const serviceId = Number(req.params.id);
-      const { status } = req.body;
-
-      if (!Number.isInteger(serviceId) || serviceId <= 0) {
-        return res.status(400).json({ error: "Identifiant de service invalide." });
-      }
-
-      if (!["APPROVED", "REJECTED"].includes(status)) {
-        return res.status(400).json({
-          error: "Le statut doit être 'APPROVED' ou 'REJECTED'.",
-        });
-      }
-
-      const updated = await pool.query(
-        `UPDATE services
-         SET approval_status = $1::approval_status_type
-         WHERE id = $2
-         RETURNING *`,
-        [status, serviceId]
-      );
-
-      if (updated.rows.length === 0) {
-        return res.status(404).json({ error: "Service introuvable." });
-      }
-
-      return res.status(200).json({
-        message: `Service marqué ${status}.`,
-        service: updated.rows[0],
-      });
-    } catch (err) {
-      console.error("PATCH /api/services/:id/moderate error:", err);
-      return res.status(500).json({ error: "Erreur lors de la modération." });
-    }
+router.patch("/:id/status", requireAuth, requireRole("PROVIDER","ADMIN"), async (req,res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1 || typeof req.body.is_active !== "boolean") return res.status(400).json({ error: "Identifiant ou statut invalide." });
+  try {
+    const params = [req.body.is_active,id];
+    let sql = "UPDATE services SET is_active=$1 WHERE id=$2";
+    if (req.user.role !== "ADMIN") { params.push(req.user.id); sql += " AND provider_id IN (SELECT id FROM provider_profiles WHERE user_id=$3)"; }
+    const { rows } = await pool.query(sql + " RETURNING *", params);
+    if (!rows.length) return res.status(404).json({ error: "Service introuvable ou accès refusé." });
+    res.json({ service: rows[0] });
+  } catch (err) {
+    console.error("Service status:", err);
+    res.status(500).json({ error: "Erreur lors de la mise à jour." });
   }
-);
-
-// 5. Soft-delete / activation (propriétaire PROVIDER ou ADMIN)
-router.patch(
-  "/:id/status",
-  requireAuth,
-  requireRole("PROVIDER", "ADMIN"),
-  async (req, res) => {
-    try {
-      const serviceId = Number(req.params.id);
-      const { is_active } = req.body;
-
-      if (!Number.isInteger(serviceId) || serviceId <= 0 || typeof is_active !== "boolean") {
-        return res.status(400).json({
-          error: "Paramètres invalides ('id' entier positif, 'is_active' booléen).",
-        });
-      }
-
-      let sql = "UPDATE services SET is_active = $1 WHERE id = $2 RETURNING *";
-      const params = [is_active, serviceId];
-
-      if (req.user.role !== "ADMIN") {
-        sql = `
-          UPDATE services s
-          SET is_active = $1
-          FROM provider_profiles pp
-          WHERE s.id = $2
-            AND s.provider_id = pp.id
-            AND pp.user_id = $3
-          RETURNING s.*
-        `;
-        params.push(req.user.id);
-      }
-
-      const updated = await pool.query(sql, params);
-
-      if (updated.rows.length === 0) {
-        return res.status(404).json({ error: "Service introuvable ou accès refusé." });
-      }
-
-      return res.status(200).json({ service: updated.rows[0] });
-    } catch (err) {
-      console.error("PATCH /api/services/:id/status error:", err);
-      return res.status(500).json({ error: "Erreur lors de la mise à jour du statut." });
-    }
-  }
-);
+});
 
 module.exports = router;

@@ -249,3 +249,32 @@ Planned improvements include:
 ---
 
 *EventPlan — Simplifying event service discovery and logistical planning.*
+
+## 13. Catalogue expansion and database update
+
+The catalogue includes categories for venues, catering, audio, decoration, photography and media, equipment rental, transportation, event management, entertainment, beauty and styling, stationery and gifts, and lighting and power.
+
+For an existing database, run these SQL files in order, using the same PostgreSQL database configured in the backend:
+
+1. `backend/database/migrations/001_expand_catalog_and_taxonomy.sql`
+2. `backend/database/catalog_expansion.sql`
+
+The second file inserts clearly labelled demonstration listings only when the sample provider account `provider@eventplan.local` exists. Their reference price is zero to mean **quote required**, not that the service is free. Providers should replace demo listings with their real offers, capacities and prices before public use.
+
+For a new database, create the database from `backend/database/schema.sql`, run the normal initial seed/setup for users and provider profiles, then run the catalogue expansion SQL file.
+
+## 14. Service and taxonomy API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/services` | Public approved catalogue with keyword, category, tier, capacity, price and suitability filters |
+| GET | `/api/services/mine` | Services owned by the authenticated provider |
+| GET | `/api/services/pending` | Admin moderation queue |
+| GET | `/api/services/all` | All listings for administrators |
+| POST | `/api/services` | Submit a service for moderation |
+| PUT | `/api/services/:id` | Update an owned service and return it to moderation |
+| PATCH | `/api/services/:id/moderate` | Approve or reject a service |
+| GET/POST/PATCH | `/api/categories` | List and manage service categories |
+| GET/POST/PATCH | `/api/tiers` | List and manage service tiers |
+
+A service can be suitable for indoor events, outdoor events, or both. Public listings show only active and approved offers; provider listings remain available in the provider workspace.
