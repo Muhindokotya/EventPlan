@@ -127,6 +127,12 @@ export const servicesApi = {
   pending() {
     return apiRequest("/services/pending");
   },
+  mine() {
+    return apiRequest("/services/mine");
+  },
+  all() {
+    return apiRequest("/services/all");
+  },
   create(payload) {
     return apiRequest("/services", {
       method: "POST",
@@ -149,7 +155,7 @@ export const servicesApi = {
     return apiRequest(`/services/${id}/moderate`, {
       method: "PATCH",
       body: {
-        approval_status: approvalStatus,
+        status: approvalStatus,
         ...(rejectionReason ? { rejection_reason: rejectionReason } : {}),
       },
     });
