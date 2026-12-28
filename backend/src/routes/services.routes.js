@@ -110,6 +110,13 @@ router.get("/", async (req, res) => {
   }
 });
 
+router.get("/all", requireAuth, requireRole("ADMIN"), async (_req, res) => {
+  try {
+    const { rows } = await pool.query(serviceSelect + " ORDER BY s.id DESC");
+    res.json({ count: rows.length, services: rows });
+  } catch (err) { console.error(err); res.status(500).json({ error: "Erreur chargement des services." }); }
+});
+
 router.get("/pending", requireAuth, requireRole("ADMIN"), async (_req, res) => {
   try {
     const { rows } = await pool.query(serviceSelect + " WHERE s.approval_status = 'PENDING'::approval_status_type ORDER BY s.id");
