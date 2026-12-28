@@ -49,11 +49,19 @@ function computeLogisticsPlan(guestCount, environment) {
 function estimateServicePrice(service, guestCount) {
   const basePrice = Number(service.reference_price);
 
+  if (!Number.isFinite(basePrice) || basePrice <= 0) {
+    return null;
+  }
+
   if (service.pricing_model === "PER_GUEST") {
     return Number((basePrice * guestCount).toFixed(2));
   }
 
-  return Number(basePrice.toFixed(2));
+  if (service.pricing_model === "FLAT_FEE") {
+    return Number(basePrice.toFixed(2));
+  }
+
+  return null;
 }
 
 // ======================================================
@@ -72,7 +80,8 @@ function selectServicesForPackage(
   }
 
   const ordered = [...services].sort((a, b) => {
-    const rankDiff = Number(a.rank_order ?? 0) - Number(b.rank_order ?? 0);
+    const rankDiff =
+      Number(a.rank_order ?? 0) - Number(b.rank_order ?? 0);
 
     if (rankDiff !== 0) {
       return packageKey === "COMFORT" ? -rankDiff : rankDiff;
@@ -97,9 +106,15 @@ function selectServicesForPackage(
     if (usedIds.has(service.id)) return false;
 
     const price = estimateServicePrice(service, guestCount);
+
+    // Un tarif absent, nul ou invalide ne représente pas un service gratuit.
+    if (price === null || !Number.isFinite(price) || price <= 0) {
+      return false;
+    }
+
     const newTotal = Number((totalCost + price).toFixed(2));
 
-    // Ne jamais dépasser le budget maximal
+    // Ne jamais dépasser le budget maximal.
     if (newTotal > budgetMax) return false;
 
     chosen.push(service);
@@ -110,7 +125,7 @@ function selectServicesForPackage(
     return true;
   }
 
-  // Passe 1 : diversifier les catégories
+  // Passe 1 : diversifier les catégories.
   for (const service of ordered) {
     if (chosen.length >= limit) break;
     if (usedCategories.has(service.category_id)) continue;
@@ -118,7 +133,7 @@ function selectServicesForPackage(
     tryAddService(service);
   }
 
-  // Passe 2 : compléter le package si le budget le permet
+  // Passe 2 : compléter le package si le budget le permet.
   for (const service of ordered) {
     if (chosen.length >= limit) break;
     if (usedIds.has(service.id)) continue;
@@ -140,10 +155,15 @@ function buildBudgetExplanation(
   budgetMax,
   env,
   guestCount,
-  eligibleCount
+  eligibleCount,
+  unpricedCount
 ) {
+  if (eligibleCount === 0 && unpricedCount > 0) {
+    return `Des services correspondent à votre événement (${guestCount} invités, ${env}), mais leurs tarifs restent à confirmer. Aucun forfait avec estimation financière ne peut être généré pour le moment. Consultez le catalogue ou contactez les prestataires.`;
+  }
+
   if (eligibleCount === 0) {
-    return `Aucun service approuvé ne correspond à ${guestCount} invités (${env}). Plan logistique généré.`;
+    return `Aucun service approuvé avec un tarif confirmé ne correspond à ${guestCount} invités (${env}). Plan logistique généré.`;
   }
 
   if (count === 0) {
@@ -195,7 +215,7 @@ router.post("/", requireAuth, async (req, res) => {
     await client.query("BEGIN");
     transactionStarted = true;
 
-    // Création de la demande
+    // Création de la demande.
     const reqRes = await client.query(
       `INSERT INTO configuration_requests (
          user_id, event_type, budget_max, guest_count, environment
@@ -213,7 +233,7 @@ router.post("/", requireAuth, async (req, res) => {
 
     const configRequest = reqRes.rows[0];
 
-    // Recherche des services compatibles
+    // Recherche des services compatibles.
     let servicesQuery = `
       SELECT s.*, t.rank_order
       FROM services s
@@ -250,9 +270,25 @@ router.post("/", requireAuth, async (req, res) => {
       serviceParams
     );
 
+    // Tous les services compatibles.
     const eligibleServices = servicesRes.rows;
 
-    // Définition des packages
+    // Services ayant un tarif confirmé et un modèle de tarification valide.
+    const pricedEligibleServices = eligibleServices.filter((service) => {
+      const price = Number(service.reference_price);
+
+      return (
+        Number.isFinite(price) &&
+        price > 0 &&
+        ["PER_GUEST", "FLAT_FEE"].includes(service.pricing_model)
+      );
+    });
+
+    // Services compatibles, mais sans tarif confirmé.
+    const unpricedCount =
+      eligibleServices.length - pricedEligibleServices.length;
+
+    // Définition des packages.
     const packageDefs = [
       { key: "ESSENTIAL", label: "Essentiel", limit: 3 },
       { key: "COMFORT", label: "Confort", limit: 6 },
@@ -263,7 +299,7 @@ router.post("/", requireAuth, async (req, res) => {
 
     for (const pkg of packageDefs) {
       const chosen = selectServicesForPackage(
-        eligibleServices,
+        pricedEligibleServices,
         pkg.limit,
         pkg.key,
         budgetMax,
@@ -292,10 +328,11 @@ router.post("/", requireAuth, async (req, res) => {
         budgetMax,
         env,
         guestCount,
-        eligibleServices.length
+        pricedEligibleServices.length,
+        unpricedCount
       );
 
-      // Création du rapport
+      // Création du rapport.
       const reportRes = await client.query(
         `INSERT INTO recommendation_reports (
            request_id, package_type, total_estimated_cost, explanation
@@ -312,7 +349,7 @@ router.post("/", requireAuth, async (req, res) => {
 
       const report = reportRes.rows[0];
 
-      // Enregistrement des services sélectionnés
+      // Enregistrement des services sélectionnés.
       for (const item of pricedItems) {
         await client.query(
           `INSERT INTO report_items (
@@ -327,7 +364,7 @@ router.post("/", requireAuth, async (req, res) => {
         );
       }
 
-      // Création du plan organisationnel
+      // Création du plan organisationnel.
       const planRes = await client.query(
         `INSERT INTO organizational_plans (
            report_id,
@@ -349,7 +386,7 @@ router.post("/", requireAuth, async (req, res) => {
         ]
       );
 
-      // Relecture des services avec catégorie et fournisseur
+      // Relecture des services avec catégorie et fournisseur.
       const itemsRes = await client.query(
         `SELECT
            ri.*,
@@ -526,14 +563,13 @@ router.get("/:id/plan", requireAuth, async (req, res) => {
   try {
     const requestId = Number(req.params.id);
 
-    // 1. Vérifier l'identifiant
     if (!Number.isInteger(requestId) || requestId <= 0) {
       return res.status(400).json({
         error: "Identifiant de configuration invalide.",
       });
     }
 
-    // 2. Vérifier que la configuration appartient à l'utilisateur connecté
+    // Vérifier que la configuration appartient à l'utilisateur connecté.
     const requestRes = await pool.query(
       `SELECT *
        FROM configuration_requests
@@ -547,7 +583,7 @@ router.get("/:id/plan", requireAuth, async (req, res) => {
       });
     }
 
-    // 3. Récupérer le dernier rapport de cette configuration
+    // Récupérer le dernier rapport de cette configuration.
     const reportRes = await pool.query(
       `SELECT *
        FROM recommendation_reports
@@ -565,7 +601,7 @@ router.get("/:id/plan", requireAuth, async (req, res) => {
 
     const reportId = reportRes.rows[0].id;
 
-    // 4. Récupérer le plan organisationnel lié au rapport
+    // Récupérer le plan organisationnel lié au rapport.
     const planRes = await pool.query(
       `SELECT *
        FROM organizational_plans
@@ -579,7 +615,6 @@ router.get("/:id/plan", requireAuth, async (req, res) => {
       });
     }
 
-    // 5. Retourner les informations au frontend
     return res.status(200).json({
       configuration: {
         id: requestRes.rows[0].id,
@@ -601,4 +636,5 @@ router.get("/:id/plan", requireAuth, async (req, res) => {
     });
   }
 });
+
 module.exports = router;
