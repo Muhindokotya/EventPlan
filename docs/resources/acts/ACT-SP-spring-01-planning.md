@@ -1,180 +1,252 @@
-Sprint Review Meeting Minutes – Sprint 1
-Document Code: ACT-SR-001
-Project: Web application for exploring event services and generating custom logistical configurations (EventPlan)
-Sprint: Sprint 1
-Review Date: 2026-12-19
-Sprint Start Date: [YYYY-MM-DD]
-Sprint End Date: [YYYY-MM-DD]
-Scrum Master: Delphin
-Product Owner: [Professor Name]
-Repository: https://github.com/Muhindokotya/event-logistics-configurator-
-GitHub Project: [GitHub Projects URL]
+# Sprint Review Meeting Minutes – Sprint 1
 
-1. Participants
+**Document Code:** ACT-SR-001
+**Project:** EventPlan – Web Application for Event Services and Logistics Configuration
+**Sprint:** Sprint 1
+**Project Start Date:** 2026-11-16
+**Sprint Start Date:** 2026-11-16
+**Sprint End Date:** 2026-11-26
+**Review Date:** 2026-11-26
+**Demonstration Date:** 2026-12-19
+**Scrum Master / Developer:** Muhindo Kotya Delphin
+**Product Owner / Professor:** Cristian Camilo
+**Repository:** https://github.com/Muhindokotya/EventPlan
+**GitHub Project:** https://github.com/users/Muhindokotya/projects/3
+
+## 1. Participants
+
 | Name | Role | Attendance |
 | :--- | :--- | :--- |
-| [Professor Name] | Product Owner | [In Person / Remote] |
-| Delphin | Scrum Master / Developer | [In Person / Remote] |
+| Cristian Camilo | Product Owner / Professor | Not recorded |
+| Muhindo Kotya Delphin | Scrum Master / Developer | Not recorded |
 
-Additional Stakeholders:
-None.
+**Additional Stakeholders:** None recorded.
 
-2. Sprint Goal Evaluation
-Original Sprint Goal:
-Finalize and verify the PostgreSQL 3NF database for EventPlan (eventplan), set up the Express.js backend foundation, and prepare authentication and core logistical calculation logic.
+## 2. Sprint Goal Evaluation
 
-General Outcome:
-Partially achieved (database complete and verified; authentication integration pending). The local PostgreSQL 19 environment is operational with all 10 tables verified, backend security dependencies (bcryptjs, jsonwebtoken) are installed with zero vulnerabilities, and the architecture for authentication and logistical calculations is prepared.
+**Original Sprint Goal:**
 
-Sprint Performance Summary:
-- Planned Story Points: [XX]
-- Completed Story Points: [XX]
-- Incomplete Story Points: [XX]
-- Number of Planned Backlog Items: [XX]
-- Number of Completed Backlog Items: [XX]
+Establish the technical foundation of EventPlan by designing and implementing the PostgreSQL relational database, preparing the Express.js backend architecture, installing authentication dependencies, and defining the initial authentication and logistical calculation mechanisms.
 
-Sprint Goal Achievement:
-The verified 3NF database schema (eventplan) and core backend scaffolding establish the foundation required for EventPlan MVP 1.0, allowing Sprint 2 to focus on endpoint integration, catalog moderation, and transactional configuration generation.
+**General Outcome:**
 
-3. Sprint Backlog Review
+The initial database and backend foundation were established.
+
+The PostgreSQL 19 database environment was configured, and the relational schema was created and verified. Backend dependencies, including bcryptjs and jsonwebtoken, were installed. The backend architecture was prepared for authentication, role-based access control, and logistical calculations.
+
+Further integration and testing activities were required to complete the authentication and API functionality.
+
+**Sprint Performance Summary:**
+
+| Metric | Result |
+| :--- | :--- |
+| Planned Story Points | Not recorded |
+| Completed Story Points | Not recorded |
+| Incomplete Story Points | Not recorded |
+| Planned Backlog Items | 4 |
+| Completed Backlog Items | 2 fully completed |
+| Partially Completed Items | 1 |
+| Pending Items | 1 |
+
+**Sprint Goal Achievement:**
+
+The sprint partially achieved its technical objectives. The database and backend foundation provided the basis for the next development activities, including authentication integration, service catalog management, and event logistics configuration.
+
+## 3. Sprint Backlog Review
+
 | ID | Backlog Item | Status | Planned SP | Completed SP |
 | :--- | :--- | :--- | :--- | :--- |
-| US-001 | Set up PostgreSQL 19 environment and execute 3NF schema, indexes, and seed scripts | Done | [X] | [X] |
-| US-002 | Install auth dependencies and scaffold Express.js backend (db pool, JWT/RBAC, logistics service) | Done | [X] | [X] |
-| US-003 | Integrate and test auth.controller.js and auth.routes.js in backend/src/ | In Progress | [X] | 0 |
-| US-004 | Rotate local DB credentials in .env and replace placeholder seed hashes | Not Started | [X] | 0 |
-| Total | | | [XX] | [XX] |
+| US-001 | Configure PostgreSQL 19 and implement the relational database schema, indexes, and initial data. | Done | Not recorded | Not recorded |
+| US-002 | Install authentication dependencies and prepare the Express.js backend architecture, database connection, JWT/RBAC, and logistics services. | Done | Not recorded | Not recorded |
+| US-003 | Integrate and test authentication controllers and routes in the backend. | In Progress | Not recorded | Not recorded |
+| US-004 | Secure local database credentials and review demonstration account password hashes. | Pending | Not recorded | 0 |
+| **Total** | **4 backlog items** | | **Not recorded** | **Not recorded** |
 
-4. Product Increment Demonstration
+## 4. Product Increment Demonstration
+
 | ID | Increment / Functionality | Description | Evidence |
 | :--- | :--- | :--- | :--- |
-| INC-001 | PostgreSQL 19 Database (eventplan) | 10-table 3NF schema, indexes, and seeded tiers (BUDGET, STANDARD, PREMIUM) and categories (Audio, Catering, Decoration, Venue). | psql \dt & SELECT outputs |
-| INC-002 | Backend Auth Dependencies | Installed bcryptjs and jsonwebtoken in backend/ with 0 vulnerabilities. | npm install output |
-| INC-003 | Auth & Logistics Scaffolding | Defined auth controller/routes (register, login, me), RBAC middleware, and logistical formulas (ceil(G/8), ceil(G*1.05), ceil(G/20)). | Code drafts ready for integration |
+| INC-001 | PostgreSQL 19 Database | Relational database with 10 verified tables, indexes, and initial data for categories and service tiers. | PostgreSQL table and query verification |
+| INC-002 | Backend Dependencies | Installation of bcryptjs and jsonwebtoken for authentication and security. | npm installation results |
+| INC-003 | Backend Architecture | Preparation of database connection, authentication structure, middleware, and logistics calculation logic. | Backend source code |
+| INC-004 | Event Logistics Calculation | Initial calculation logic for event requirements based on guest count and event environment. | Backend logistics service |
 
-Demonstration Environment:
-- Application URL: N/A (Local Backend API)
-- API Documentation: N/A (Pending endpoint integration)
-- Repository: https://github.com/Muhindokotya/event-logistics-configurator-
-- Deployment Environment: Development (Windows local machine)
+**Demonstration Environment:**
+
+- Application: EventPlan
+- Backend: Node.js and Express.js
+- Database: PostgreSQL 19
+- Development Environment: Windows local machine
+- Repository: https://github.com/Muhindokotya/EventPlan
 - Demonstration Date: 2026-12-19
 
-Demonstration Notes:
-Demonstrated successful connection to PostgreSQL 19 using psql, verified the creation of all 10 public tables, confirmed initial seed rows in tiers and categories, and confirmed dependency installation in backend/.
+**Demonstration Notes:**
 
-Technical Evidence:
-- psql verification screenshot confirming 10 tables in eventplan.
-- SQL query results confirming tiers (BUDGET, STANDARD, PREMIUM) and categories (Audio, Catering, Decoration, Venue).
-- Git Bash output confirming bcryptjs and jsonwebtoken installation with 0 vulnerabilities.
+The demonstration included verification of the PostgreSQL 19 connection, database tables, initial category and tier data, and backend dependency installation.
 
-5. Acceptance Criteria Validation
+The backend foundation was prepared for subsequent API integration and functional testing.
+
+**Technical Evidence:**
+
+- PostgreSQL database verification.
+- SQL queries confirming the database structure and initial data.
+- Backend package configuration showing authentication dependencies.
+- Backend source code for database connectivity and initial application services.
+
+## 5. Acceptance Criteria Validation
+
 | Backlog Item | Acceptance Criteria | Result | Observations |
 | :--- | :--- | :--- | :--- |
-| US-001 | All 10 3NF tables created and seeded in eventplan | Accepted | Verified via \dt and SELECT queries in psql. |
-| US-002 | bcryptjs and jsonwebtoken installed with no vulnerabilities | Accepted | Verified via npm install output (0 vulnerabilities). |
-| US-003 | POST /api/auth/register, login, and GET /api/auth/me wired and tested | Pending | Code prepared; integration into backend/src/ and curl tests remain. |
-| US-004 | .env rotated/secured and demo accounts updated with real bcrypt hashes | Pending | Scheduled for Sprint 2 start. |
+| US-001 | PostgreSQL database is configured and the relational tables are created and verified. | Accepted | Database structure verified locally. |
+| US-002 | Authentication dependencies and backend foundation are prepared. | Accepted | bcryptjs and jsonwebtoken installed. |
+| US-003 | Authentication endpoints are integrated and successfully tested. | Pending | Additional integration and API testing required. |
+| US-004 | Local credentials are secured and demonstration account hashes are reviewed. | Pending | Security review required. |
 
-Product Owner Feedback:
-[Record Product Owner observations and formal acceptance of the database schema and backend direction.]
+**Product Owner Feedback:**
 
-6. Product Owner and Stakeholder Feedback
-Positive Feedback:
-- Strong documentation-first approach and verified 3NF schema alignment with EventPlan business rules.
-- Clean recovery of local PostgreSQL 19 access without reinstalling or breaking Windows services.
+No formal written feedback or acceptance statement was recorded in the available project information.
 
-Observations and Recommendations:
-- Complete authentication file integration and curl verification before expanding to catalog and configuration endpoints.
-- Ensure local passwords and JWT secrets stay exclusively in backend/.env and are excluded from version control and screenshots.
+## 6. Product Owner and Stakeholder Feedback
 
-New Requirements and Feature Requests:
-- Proceed with catalog management and ADMIN moderation routes (services.routes.js).
-- Implement transactional POST /api/configurations with BEGIN/COMMIT/ROLLBACK.
+**Positive Feedback:**
 
-Priority Assessment:
-Top priority is securing .env credentials and completing authentication testing, followed immediately by catalog moderation and the transactional configurator endpoint.
+The technical foundation of EventPlan was established through database preparation and backend architecture development.
 
-7. Pending Items and Unfinished Work
+**Observations and Recommendations:**
+
+- Complete authentication integration and API testing.
+- Keep database credentials and JWT secrets exclusively in the backend environment configuration.
+- Ensure that sensitive environment files are excluded from version control.
+- Maintain consistency between database entities and backend application logic.
+- Test the logistics calculation rules before integrating them into the frontend.
+
+**New Requirements and Feature Requests:**
+
+- Implement service catalog management.
+- Provide administrative moderation capabilities.
+- Implement event configuration endpoints.
+- Support transactional database operations for configuration creation.
+
+**Priority Assessment:**
+
+The next development priorities are authentication integration, service catalog management, and the event logistics configuration functionality.
+
+## 7. Pending Items and Unfinished Work
+
 | ID | Pending Item | Reason | Proposed Action |
 | :--- | :--- | :--- | :--- |
-| PEND-001 | Integrate auth.controller.js, auth.routes.js, and server.js updates | Scheduled after DB verification and package installation | Move to Sprint 2 backlog |
-| PEND-002 | Rotate local DB password and update seed.sql hashes with bcrypt | Deferred to Sprint 2 security/hygiene task | Reassess priority in Sprint 2 |
-| PEND-003 | Build services.routes.js and POST /api/configurations | Planned next-phase MVP features | Prioritize in Sprint 2 |
+| PEND-001 | Complete authentication controller and route integration. | Additional backend integration and testing required. | Continue backend implementation. |
+| PEND-002 | Review local database credentials and demonstration account hashes. | Security and configuration review required. | Complete security checks. |
+| PEND-003 | Implement service catalog API routes. | Required for service discovery and management. | Continue catalog development. |
+| PEND-004 | Implement transactional event configuration endpoint. | Required for reliable configuration creation. | Develop and test database transactions. |
 
-8. Product Backlog Updates
+## 8. Product Backlog Updates
+
 | ID | Backlog Change | Type | Priority | GitHub Issue |
 | :--- | :--- | :--- | :--- | :--- |
-| PB-001 | Integrate and test JWT/RBAC authentication routes | Pending Work | High | [Issue URL] |
-| PB-002 | Rotate .env credentials and add valid bcrypt hashes for demo users | Modification | High | [Issue URL] |
-| PB-003 | Implement service catalog, admin moderation, and POST /api/configurations | New Requirement | High | [Issue URL] |
+| PB-001 | Authentication integration and testing | Pending Work | High | #2 |
+| PB-002 | Database design and implementation | Technical | High | #16 |
+| PB-003 | Backend API development | Development | High | #2 |
+| PB-004 | Frontend development and user interfaces | Development | High | #3 |
+| PB-005 | Frontend and backend integration | Integration | High | #4 |
+| PB-006 | Functional testing and bug fixing | Testing | High | #5 |
+| PB-007 | Security and deployment preparation | Technical | High | #6 |
+| PB-008 | Documentation and final project review | Documentation | High | #7 |
 
-9. Agreements and Decisions
+## 9. Agreements and Decisions
+
 | ID | Agreement / Decision | Responsible | Expected Date |
 | :--- | :--- | :--- | :--- |
-| DEC-001 | Keep eventplan 3NF schema locked while wiring backend endpoints | Delphin | 2026-12-19 |
-| DEC-002 | Complete auth integration and credential rotation before adding new features | Delphin | [YYYY-MM-DD] |
-| DEC-003 | Use explicit BEGIN/COMMIT/ROLLBACK transactions for POST /api/configurations | Delphin | [YYYY-MM-DD] |
+| DEC-001 | Maintain the verified PostgreSQL relational schema while completing backend integration. | Muhindo Kotya Delphin | 2026-12-19 |
+| DEC-002 | Complete authentication integration and review environment credentials before expanding security-sensitive functionality. | Muhindo Kotya Delphin | Before final presentation |
+| DEC-003 | Use explicit BEGIN, COMMIT, and ROLLBACK transactions for database operations that require transactional consistency. | Muhindo Kotya Delphin | During backend development |
 
-General Agreements:
-- Pending Sprint 1 integration items move cleanly into Sprint 2.
-- All credentials remain strictly inside .env (ignored by Git).
+**General Agreements:**
 
-10. Release and Delivery Assessment
-Release Status:
-Not Ready (Database ready; API endpoints pending integration and testing)
+- Maintain the database structure consistently with the application requirements.
+- Keep sensitive credentials inside the backend environment configuration.
+- Track implementation progress using GitHub Issues.
+- Verify API functionality before completing frontend integration.
 
-Version: v0.1.0-alpha
+## 10. Release and Delivery Assessment
 
-Release Notes:
-- Verified PostgreSQL 19 3NF database (eventplan) with 10 tables and initial seed data.
-- Installed backend security dependencies (bcryptjs, jsonwebtoken) with 0 vulnerabilities.
-- Prepared scaffolding for authentication and logistical calculations.
+**Release Status:**
 
-Deployment Information:
-- Deployment Environment: Local Development (Windows)
-- Deployment URL: N/A
-- Release Date: [YYYY-MM-DD]
-- Related Pull Requests: [PR links]
-- Known Issues: Demo accounts in seed.sql still use placeholder hashes; auth routes not yet wired and tested.
+The initial database and backend foundation were prepared. Further API integration, frontend development, testing, and deployment activities remained part of the overall project work.
 
-Release Decisions:
-Database increment accepted as ready for backend integration. No staging/production deployment until Sprint 2 API endpoints are completed and tested.
+**Version:** v0.1.0-alpha
 
-11. Sprint Review Summary
-Delivered Value:
-A verified, operational 10-table PostgreSQL 19 database (eventplan) and secure dependency setup for the EventPlan backend.
+**Release Notes:**
 
-Main Achievements:
-1. Restored PostgreSQL 19 local access and executed schema.sql, indexes.sql, and seed.sql cleanly.
-2. Confirmed all 10 3NF tables and seeded tiers/categories.
-3. Installed bcryptjs and jsonwebtoken with 0 vulnerabilities and prepared core backend modules.
+- Configured PostgreSQL 19 for EventPlan.
+- Created and verified the initial relational database structure.
+- Installed backend authentication dependencies.
+- Prepared the Express.js backend architecture.
+- Established initial authentication and logistical calculation structures.
 
-Outstanding Items:
-1. Wire and test auth.controller.js, auth.routes.js, and server.js updates.
-2. Rotate local credentials in backend/.env and replace placeholder seed hashes.
+**Deployment Information:**
 
-Priority for the Next Sprint:
-Complete authentication integration, implement catalog management with admin moderation, and deliver the transactional POST /api/configurations endpoint.
-
-Product Owner Final Assessment:
-[Record the Product Owner's overall assessment of the delivered increment and the direction of the project.]
-
-12. Approval and Attendance Confirmation
-| Participant | Role | Approval / Confirmation | Date |
-| :--- | :--- | :--- | :--- |
-| [Professor Name] | Product Owner | [Confirmed / Pending] | 2026-12-19 |
-| Delphin | Scrum Master / Developer | Confirmed | 2026-12-19 |
-
-Document Control
 | Field | Description |
 | :--- | :--- |
-| Document Title | Sprint Review Meeting Minutes |
+| Deployment Environment | Local Development – Windows |
+| Deployment URL | Not recorded for this sprint |
+| Release Date | Not applicable |
+| Related Pull Requests | Not recorded |
+| Known Issues | Authentication integration and additional API testing required. |
+
+**Release Decisions:**
+
+The database and backend foundation were considered initial development increments. A complete application release required additional implementation, integration, and testing.
+
+## 11. Sprint Review Summary
+
+**Delivered Value:**
+
+The sprint established the database and backend foundation required for EventPlan, preparing the project for further implementation of authentication, service management, and event logistics configuration.
+
+**Main Achievements:**
+
+1. Configured PostgreSQL 19 and created the initial relational database structure.
+2. Verified the database tables and initial data.
+3. Installed bcryptjs and jsonwebtoken.
+4. Prepared the Express.js backend architecture.
+5. Established initial authentication and logistics calculation structures.
+
+**Outstanding Items:**
+
+1. Complete authentication integration and endpoint testing.
+2. Review environment credentials and demonstration account security.
+3. Implement service catalog and administrative functionality.
+4. Implement transactional event configuration operations.
+
+**Priority for the Next Sprint:**
+
+Continue backend API development, complete authentication integration, and implement the service catalog and event configuration functionality.
+
+**Product Owner Final Assessment:**
+
+No formal written final assessment was recorded in the available project information.
+
+## 12. Approval and Attendance Confirmation
+
+| Participant | Role | Approval / Confirmation | Date |
+| :--- | :--- | :--- | :--- |
+| Cristian Camilo | Product Owner / Professor | Not recorded | Not recorded |
+| Muhindo Kotya Delphin | Scrum Master / Developer | Prepared by | 2026-12-29 |
+
+## Document Control
+
+| Field | Description |
+| :--- | :--- |
+| Document Title | Sprint Review Meeting Minutes – Sprint 1 |
 | Document Code | ACT-SR-001 |
-| Version | 1.0 |
-| Project | Web application for exploring event services and generating custom logistical configurations (EventPlan) |
+| Version | 1.1 |
+| Project | EventPlan |
 | Organization | PrimeTek Africa - Codecamp Academy |
 | Program | Advanced Full-Stack Software Development |
-| Prepared By | Delphin |
-| Last Updated | 2026-12-19 |
+| Prepared By | Muhindo Kotya Delphin |
+| Product Owner / Professor | Cristian Camilo |
+| Project Start Date | 2026-11-16 |
+| Last Updated | 2026-12-29 |
 
-End of Document.
+**End of Document.**

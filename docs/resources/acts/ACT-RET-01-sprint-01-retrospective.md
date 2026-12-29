@@ -1,124 +1,199 @@
-Sprint Retrospective Meeting Minutes – Sprint 1
-Document Code: ACT-RET-001
-Project: Web application for exploring event services and generating custom logistical configurations (EventPlan)
-Sprint: Sprint 1
-Retrospective Date: 2026-12-19
-Sprint Start Date: [YYYY-MM-DD]
-Sprint End Date: [YYYY-MM-DD]
-Scrum Master: Delphin
-Repository: https://github.com/Muhindokotya/event-logistics-configurator-
-GitHub Project: [GitHub Projects URL]
+# Sprint Retrospective – Sprint 1
 
-1. Participants
+**Document Code:** ACT-RET-001
+**Project:** EventPlan – Web Application for Event Services and Logistics Configuration
+**Sprint:** Sprint 1
+**Project Start Date:** 2026-11-16
+**Sprint Start Date:** 2026-11-16
+**Sprint End Date:** 2026-11-26
+**Retrospective Meeting Date:** Not recorded
+**Scrum Master / Developer:** Muhindo Kotya Delphin
+**Product Owner / Professor:** Cristian Camilo
+**Repository:** https://github.com/Muhindokotya/EventPlan
+**GitHub Project:** https://github.com/users/Muhindokotya/projects/3
+
+## 1. Participants
+
 | Name | Role | Attendance |
 | :--- | :--- | :--- |
-| Delphin | Scrum Master / Developer | Present |
-| [Professor Name] | Product Owner | Present |
+| Cristian Camilo | Product Owner / Professor | Not recorded |
+| Muhindo Kotya Delphin | Scrum Master / Developer | Not recorded |
 
-Meeting Notes:
-The retrospective reviewed the PostgreSQL 19 3NF database finalization, the resolution of local access and shell issues, and the backend scaffolding for authentication and logistical calculations.
+**Additional Stakeholders:** None recorded.
 
-2. Overall Sprint Evaluation
-Sprint Goal:
-Finalize and verify the PostgreSQL 3NF database for EventPlan (eventplan), set up the Express.js backend foundation, and prepare authentication and core logistical calculation logic.
+## 2. Sprint Overview
 
-General Assessment:
-The team successfully finalized and verified the eventplan database in PostgreSQL 19, confirming all 10 tables in the public schema along with seeded tiers and categories. On the backend side, bcryptjs and jsonwebtoken were installed with zero vulnerabilities, and the modules for PostgreSQL pooling, JWT/RBAC security, authentication, and logistical formulas were prepared for final integration.
+**Sprint Goal:**
 
-Sprint Completion Rate:
-- Planned Story Points: [XX]
-- Completed Story Points: [XX]
-- Incomplete Story Points: [XX]
-- Completion Rate: [XX]%
+Establish the initial functional and technical foundation of EventPlan by defining the project requirements and preparing the main UML diagrams.
 
-Completion Rate Calculation:
-Completion Rate = (Completed Story Points / Planned Story Points) * 100
+**Sprint Scope:**
 
-Sprint Goal Achievement:
-Achieved with integration pending. The database layer is complete and verified; integrating and testing the authentication files inside backend/src/ remains before moving to catalog moderation and transactional configuration endpoints.
+The first sprint covered the following activities:
 
-Important Accomplishments:
-- Resolved PostgreSQL 19 local authentication and restored pg_hba.conf security without reinstalling.
-- Executed schema.sql, indexes.sql, and seed.sql on eventplan and verified all 10 tables, tiers, and categories.
-- Installed bcryptjs and jsonwebtoken in backend/ with zero vulnerabilities and prepared db.js, auth.js, auth.controller.js, auth.routes.js, and configurator.service.js.
+- Project description.
+- Use case diagrams.
+- Component diagram.
+- State diagrams.
+- Class diagram.
 
-Pending Work:
-- Integrate auth.controller.js, auth.routes.js, and server.js updates into backend/src/ and test register, login, and me endpoints.
-- Replace placeholder password hashes in demo seed data with real bcrypt hashes.
-- Implement catalog routes, admin moderation, and the transactional POST /api/configurations endpoint.
+**Related GitHub Issues:**
 
-3. What Went Well?
-| ID | Positive Aspect | Impact | Explanation |
+| Issue | Description | GitHub Status |
+| :--- | :--- | :--- |
+| #8 | Project Description | Closed |
+| #9 | Use Cases | Closed |
+| #10 | Component Diagram | Closed |
+| #11 | State Diagrams | Closed |
+| #12 | Class Diagram | Closed |
+
+**Sprint Outcome:**
+
+The five initial analysis and design issues are recorded as closed on GitHub. These deliverables established the initial reference for the subsequent technical implementation of EventPlan.
+
+*Note: The actual completion dates and formal retrospective meeting results were not recorded in the available information.*
+
+## 3. What Went Well?
+
+The following positive aspects were identified from the available project deliverables:
+
+| ID | Positive Aspect | Impact |
+| :--- | :--- | :--- |
+| WW-001 | Clear definition of the EventPlan project objectives. | Established the direction and scope of the application. |
+| WW-002 | Identification of the main system use cases. | Helped clarify the expected user interactions. |
+| WW-003 | Preparation of UML diagrams. | Provided an initial technical reference for development. |
+| WW-004 | Organization of tasks through GitHub Issues. | Improved visibility and tracking of project activities. |
+| WW-005 | Centralization of project documentation in GitHub. | Facilitated documentation management and project traceability. |
+
+## 4. What Could Be Improved?
+
+The following improvement areas were identified for subsequent development phases:
+
+| ID | Improvement Area | Observation | Proposed Improvement |
 | :--- | :--- | :--- | :--- |
-| POS-001 | Documentation-first 3NF database verification | High | Validating schema, indexes, and seed data before full API wiring prevented rework. |
-| POS-002 | Clean PostgreSQL recovery | High | Resetting access via pg_hba.conf avoided port conflicts and service issues. |
-| POS-003 | Modular backend structure | Medium | Separating db, middleware, controllers, and services keeps RBAC and transactions clear. |
+| IMP-001 | Sprint planning | Task estimates and story points were not recorded. | Define measurable tasks and estimates before each sprint. |
+| IMP-002 | Documentation | Some project documents require consistent formatting and naming. | Apply a common documentation structure and Markdown conventions. |
+| IMP-003 | Requirements traceability | Requirements must remain aligned with the implementation. | Link requirements, GitHub Issues, and technical deliverables. |
+| IMP-004 | Technical design | UML diagrams must remain consistent with the evolving application. | Update diagrams when significant architectural changes occur. |
+| IMP-005 | Progress tracking | Issue creation dates do not necessarily represent actual work dates. | Maintain accurate task start dates, completion dates, and status updates. |
 
-4. What Challenges Did We Face?
-| ID | Challenge / Difficulty | Root Cause | Impact |
+## 5. Challenges and Difficulties
+
+| ID | Challenge | Impact on the Project | Proposed Solution |
 | :--- | :--- | :--- | :--- |
-| IMP-001 | Lost PostgreSQL password and service error | Forgotten postgres password; Restart-Service ran outside an elevated PowerShell window. | High |
-| IMP-002 | SQL file paths not found initially | psql was run from C:\WINDOWS\system32 instead of backend/. | Medium |
-| IMP-003 | Terminal and paste mismatches | PowerShell commands ran in Git Bash, and multi-line pastes occasionally merged. | Low |
+| CH-001 | Maintaining consistency between requirements and technical design. | Changes in requirements may affect diagrams and implementation. | Review the design before implementing major features. |
+| CH-002 | Organizing the project backlog. | Poorly defined tasks can make progress difficult to measure. | Use clear issue descriptions and acceptance criteria. |
+| CH-003 | Maintaining complete and consistent documentation. | Inconsistent documents can reduce project clarity. | Review documentation regularly and validate Markdown formatting. |
 
-5. What Can We Improve?
-| ID | Improvement Opportunity | Expected Benefit | Priority |
-| :--- | :--- | :--- | :--- |
-| MEJ-001 | Keep secrets strictly in .env and rotate exposed local passwords | Prevents credential leaks in screenshots, logs, or commits. | High |
-| MEJ-002 | Standardize shell usage and paste commands cleanly | Reduces syntax errors and speeds up setup. | Medium |
-| MEJ-003 | Verify each endpoint with curl immediately after integration | Catches auth or database issues early. | Medium |
+*These are improvement areas identified from the project organization and available documentation, not a record of formally reported incidents.*
 
-6. Improvement Action Items
-| ID | Action Item | Related Improvement | Responsible | Due Date |
+## 6. Lessons Learned
+
+The Sprint 1 analysis provides the following lessons for the continuation of EventPlan:
+
+1. Clear requirements are essential before starting implementation.
+2. UML diagrams provide a useful reference for the system architecture.
+3. GitHub Issues help organize and track development activities.
+4. Project documentation should be updated as the application evolves.
+5. Sprint planning should include realistic estimates and measurable acceptance criteria.
+6. Technical decisions should remain consistent across the database, backend, and frontend.
+
+## 7. Improvement Action Plan
+
+| ID | Action Item | Responsible | Priority | Target |
 | :--- | :--- | :--- | :--- | :--- |
-| ACT-001 | Rotate the local PostgreSQL password, update backend/.env, and confirm .env is ignored. | MEJ-001 | Delphin | [YYYY-MM-DD] |
-| ACT-002 | Wire auth.controller.js, auth.routes.js, and db.js in backend/src/ and test auth routes. | MEJ-003 | Delphin | [YYYY-MM-DD] |
-| ACT-003 | Replace placeholder seed hashes with valid bcrypt hashes. | MEJ-003 | Delphin | [YYYY-MM-DD] |
+| ACT-001 | Define clear objectives and acceptance criteria for each development issue. | Muhindo Kotya Delphin | High | Next sprints |
+| ACT-002 | Maintain consistency between UML diagrams and the implementation. | Muhindo Kotya Delphin | High | Throughout development |
+| ACT-003 | Record realistic task estimates and progress. | Muhindo Kotya Delphin | Medium | Each sprint |
+| ACT-004 | Improve Markdown formatting and documentation quality. | Muhindo Kotya Delphin | Medium | Throughout development |
+| ACT-005 | Update GitHub Issues when work starts and finishes. | Muhindo Kotya Delphin | High | Each sprint |
 
-Success Criteria:
-backend/.env is ignored by Git with rotated credentials, and register, login, and me return expected status codes against eventplan.
+## 8. Carry-Over Items for the Next Sprint
 
-7. Team Agreements and Commitments
-Technical Agreements:
-- Enforce 3NF integrity and use BEGIN / COMMIT / ROLLBACK for multi-table configuration writes.
-- Keep logistics formulas (ceil(G/8), ceil(G*1.05), ceil(G/20)) and eligibility rules inside services.
-- Never commit .env or expose passwords in screenshots.
+The following activities were identified for the subsequent development phases:
 
-Collaboration Agreements:
-- Share clear milestone summaries before supervisor reviews.
-- Group backend work into focused Git commits.
+| ID | Carry-Over Item | Related GitHub Issue |
+| :--- | :--- | :--- |
+| CO-001 | Database design and implementation | #16 |
+| CO-002 | Backend development and API implementation | #2 |
+| CO-003 | Frontend development and user interfaces | #3 |
+| CO-004 | Frontend and backend integration | #4 |
+| CO-005 | Functional testing and bug fixing | #5 |
+| CO-006 | Security and deployment preparation | #6 |
+| CO-007 | Documentation and final project review | #7 |
 
-Process Improvements:
-- Confirm working directory and shell type before running commands.
-- Test each new route right after adding it.
+## 9. Team Collaboration and Communication
 
-Follow-up:
-- Improvement actions will be tracked through GitHub Projects.
-- Each action will have an assigned responsible person.
-- Progress will be reviewed during the next sprint.
-- Unresolved actions will be reassessed in the next retrospective.
+**Collaboration Assessment:**
 
-8. Retrospective Summary
-Key Takeaways:
-1. Verifying the 3NF database first gave the backend a reliable foundation.
-2. Directory and shell mismatches caused most delays and are easy to prevent.
-3. Strict .env hygiene and password rotation must stay in place from Sprint 1.
+The project uses GitHub as the central platform for repository management, issue tracking, and project documentation.
 
-Main Improvement Priority:
-Complete and test the authentication module while securing local credentials in .env.
+**Communication and Coordination Improvements:**
 
-Expected Outcome for the Next Sprint:
-With the database verified and authentication active, Sprint 2 can focus on catalog management, admin moderation, and transactional POST /api/configurations.
+- Keep project tasks clearly documented.
+- Maintain regular progress updates.
+- Identify blockers as early as possible.
+- Ensure that development priorities remain aligned with the project objectives.
 
-Document Control
-Field | Description
-Document Title | Sprint Retrospective Meeting Minutes
-Document Code | ACT-RET-001
-Version | 1.0
-Project | Web application for exploring event services and generating custom logistical configurations (EventPlan)
-Organization | PrimeTek Africa - Codecamp Academy
-Program | Advanced Full-Stack Software Development
-Prepared By | Delphin
-Last Updated | 2026-12-19
+**Team Assessment:**
 
-End of Document.
+No formal team satisfaction survey or recorded stakeholder assessment was available for this sprint.
+
+## 10. Commitments for the Next Sprint
+
+| ID | Commitment | Responsible | Priority |
+| :--- | :--- | :--- | :--- |
+| COM-001 | Continue development based on the approved project requirements. | Muhindo Kotya Delphin | High |
+| COM-002 | Implement and verify the database structure. | Muhindo Kotya Delphin | High |
+| COM-003 | Establish and test backend API functionality. | Muhindo Kotya Delphin | High |
+| COM-004 | Maintain updated technical documentation. | Muhindo Kotya Delphin | Medium |
+| COM-005 | Track development progress through GitHub Issues. | Muhindo Kotya Delphin | High |
+
+## 11. Sprint Retrospective Summary
+
+**Overall Assessment:**
+
+Sprint 1 established the initial analysis and design foundation of EventPlan. The project requirements and UML deliverables provide a reference for the subsequent development phases.
+
+**Key Strengths:**
+
+1. Project objectives and scope were defined.
+2. Main use cases were identified.
+3. Initial system architecture was documented.
+4. GitHub Issues were used to organize project activities.
+
+**Main Improvement Priorities:**
+
+1. Improve sprint planning and task estimation.
+2. Maintain consistency between requirements, diagrams, and implementation.
+3. Improve documentation quality and traceability.
+4. Track actual task dates and progress more accurately.
+
+**Conclusion:**
+
+The first sprint provided a starting point for the technical development of EventPlan. The improvement actions identified in this retrospective should help strengthen project organization, documentation, and implementation during the following sprints.
+
+## 12. Approval and Confirmation
+
+| Participant | Role | Approval / Confirmation | Date |
+| :--- | :--- | :--- | :--- |
+| Cristian Camilo | Product Owner / Professor | Not recorded | Not recorded |
+| Muhindo Kotya Delphin | Scrum Master / Developer | Prepared by | 2026-12-29 |
+
+## Document Control
+
+| Field | Description |
+| :--- | :--- |
+| Document Title | Sprint Retrospective – Sprint 1 |
+| Document Code | ACT-RET-001 |
+| Version | 1.0 |
+| Project | EventPlan |
+| Organization | PrimeTek Africa - Codecamp Academy |
+| Program | Advanced Full-Stack Software Development |
+| Prepared By | Muhindo Kotya Delphin |
+| Product Owner / Professor | Cristian Camilo |
+| Project Start Date | 2026-11-16 |
+| Sprint Period | 2026-11-16 to 2026-11-26 |
+| Last Updated | 2026-12-29 |
+
+**End of Document.**
