@@ -79,40 +79,45 @@ The main objectives of EventPlan are to:
 
 EventPlan follows a frontend/backend architecture.
 
+## 6. Project Architecture
+
+EventPlan follows a frontend/backend architecture.
+
 ```text
 EventPlan/
-â”‚
-â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ components/
-â”‚   â”‚   â”œâ”€â”€ pages/
-â”‚   â”‚   â”œâ”€â”€ services/
-â”‚   â”‚   â””â”€â”€ ...
-â”‚   â”œâ”€â”€ package.json
-â”‚   â””â”€â”€ Dockerfile
-â”‚
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ config/
-â”‚   â”‚   â”œâ”€â”€ controllers/
-â”‚   â”‚   â”œâ”€â”€ middleware/
-â”‚   â”‚   â”œâ”€â”€ routes/
-â”‚   â”‚   â””â”€â”€ server.js
-â”‚   â”œâ”€â”€ database/
-â”‚   â”‚   â”œâ”€â”€ migrations/
-â”‚   â”‚   â”œâ”€â”€ schema.sql
-â”‚   â”‚   â”œâ”€â”€ seed.sql
-â”‚   â”‚   â”œâ”€â”€ indexes.sql
-â”‚   â”‚   â””â”€â”€ catalog_expansion.sql
-â”‚   â”œâ”€â”€ package.json
-â”‚   â””â”€â”€ Dockerfile
-â”‚
-â”œâ”€â”€ docs/
-â”œâ”€â”€ compose.yaml
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
+|
+|-- frontend/
+|   |-- src/
+|   |   |-- components/
+|   |   |-- pages/
+|   |   |-- services/
+|   |   `-- ...
+|   |-- package.json
+|   `-- Dockerfile
+|
+|-- backend/
+|   |-- src/
+|   |   |-- config/
+|   |   |-- controllers/
+|   |   |-- middleware/
+|   |   |-- routes/
+|   |   `-- server.js
+|   |
+|   |-- database/
+|   |   |-- migrations/
+|   |   |-- schema.sql
+|   |   |-- seed.sql
+|   |   |-- indexes.sql
+|   |   `-- catalog_expansion.sql
+|   |
+|   |-- package.json
+|   `-- Dockerfile
+|
+|-- docs/
+|-- compose.yaml
+|-- .gitignore
+`-- README.md
 ```
-
 ### Frontend
 
 The frontend is developed with React. It provides the user interface for interacting with the platform, exploring services, managing configurations, and viewing organizational plans.
