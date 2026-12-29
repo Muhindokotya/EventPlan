@@ -42,7 +42,7 @@ const SERVICE_IMAGES = [
   },
   {
     keywords: ["tent", "equipment", "furniture", "chair", "table", "rental", "location"],
-    url: "https://images.unsplash.com/photo-1507504031003-b417219a0su?auto=format&fit=crop&w=1200&q=85",
+    url: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=85",
   },
 ];
 
