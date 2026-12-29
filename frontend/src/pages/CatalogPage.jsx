@@ -18,7 +18,7 @@ const SERVICE_IMAGES = [
   },
   {
     keywords: ["sound", "audio", "sono", "music", "dj", "stage", "light", "lighting", "speaker"],
-    url: "https://images.unsplash.com/photo-150音",
+    url: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=85",
   },
   {
     keywords: ["decor", "flower", "decoration", "floral", "design", "ornament"],
