@@ -250,28 +250,56 @@ export function CatalogPage() {
             return (
               <article className="card" key={srv.id} style={{ overflow: "hidden", padding: 0 }}>
                 <div
-                  role="img"
-                  aria-label={`Photo illustrating ${srv.name}`}
                   style={{
                     height: 172,
-                    backgroundImage: `linear-gradient(180deg, rgba(12, 18, 30, 0.08) 15%, rgba(12, 18, 30, 0.72) 100%), url("${getServiceImage(srv)}")`,
-                    backgroundPosition: "center",
-                    backgroundSize: "cover",
-                    display: "flex",
-                    alignItems: "flex-end",
-                    padding: 14,
+                    position: "relative",
+                    overflow: "hidden",
+                    background: "linear-gradient(135deg, #34445c, #172235)",
                   }}
                 >
-                  <span style={{
-                    color: "#fff",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    letterSpacing: "0.04em",
-                    textTransform: "uppercase",
-                    textShadow: "0 1px 3px rgba(0,0,0,.55)",
-                  }}>
-                    {srv.category_name || "Event service"}
-                  </span>
+                  <img
+                    src={getServiceImage(srv)}
+                    alt={`Photo illustrative : ${srv.name}`}
+                    loading="lazy"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      if (image.dataset.fallbackApplied === "true") {
+                        image.style.display = "none";
+                        return;
+                      }
+                      image.dataset.fallbackApplied = "true";
+                      image.src = DEFAULT_SERVICE_IMAGE;
+                    }}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "flex-end",
+                      padding: 14,
+                      background: "linear-gradient(180deg, rgba(12, 18, 30, 0.04) 15%, rgba(12, 18, 30, 0.72) 100%)",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    <span style={{
+                      color: "#fff",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      letterSpacing: "0.04em",
+                      textTransform: "uppercase",
+                      textShadow: "0 1px 3px rgba(0,0,0,.55)",
+                    }}>
+                      {srv.category_name || "Event service"}
+                    </span>
+                  </div>
                 </div>
                 <div style={{ padding: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
