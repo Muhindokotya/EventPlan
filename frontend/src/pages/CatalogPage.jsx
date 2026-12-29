@@ -3,6 +3,69 @@ import { Link } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
 import { servicesApi } from "../services/api";
 
+const SERVICE_IMAGES = [
+  {
+    keywords: ["venue", "hall", "reception", "location", "hotel", "garden", "salle"],
+    url: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["cater", "food", "restaurant", "meal", "buffet", "cuisine", "traiteur"],
+    url: "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["photo", "video", "camera", "photograph", "film"],
+    url: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["sound", "audio", "sono", "music", "dj", "stage", "light", "lighting", "speaker"],
+    url: "https://images.unsplash.com/photo-150音",
+  },
+  {
+    keywords: ["decor", "flower", "decoration", "floral", "design", "ornament"],
+    url: "https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["cake", "dessert", "birthday", "patisserie", "bakery"],
+    url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["gift", "souvenir", "souvenirs", "stationery", "invitation", "print"],
+    url: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["transport", "car", "vehicle", "bus", "shuttle"],
+    url: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["security", "guard", "safety"],
+    url: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["tent", "equipment", "furniture", "chair", "table", "rental", "location"],
+    url: "https://images.unsplash.com/photo-1507504031003-b417219a0su?auto=format&fit=crop&w=1200&q=85",
+  },
+];
+
+const DEFAULT_SERVICE_IMAGE =
+  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85";
+
+function getServiceImage(service) {
+  const searchableText = [
+    service?.category_name,
+    service?.name,
+    service?.description,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return (
+    SERVICE_IMAGES.find(({ keywords }) =>
+      keywords.some((keyword) => searchableText.includes(keyword))
+    )?.url || DEFAULT_SERVICE_IMAGE
+  );
+}
+
 export function CatalogPage() {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -151,7 +214,32 @@ export function CatalogPage() {
           {services.map((srv) => {
             const links = Array.isArray(srv.external_links) ? srv.external_links : [];
             return (
-              <article className="card" key={srv.id}>
+              <article className="card" key={srv.id} style={{ overflow: "hidden", padding: 0 }}>
+                <div
+                  role="img"
+                  aria-label={`Photo illustrating ${srv.name}`}
+                  style={{
+                    height: 172,
+                    backgroundImage: `linear-gradient(180deg, rgba(12, 18, 30, 0.08) 15%, rgba(12, 18, 30, 0.72) 100%), url("${getServiceImage(srv)}")`,
+                    backgroundPosition: "center",
+                    backgroundSize: "cover",
+                    display: "flex",
+                    alignItems: "flex-end",
+                    padding: 14,
+                  }}
+                >
+                  <span style={{
+                    color: "#fff",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    letterSpacing: "0.04em",
+                    textTransform: "uppercase",
+                    textShadow: "0 1px 3px rgba(0,0,0,.55)",
+                  }}>
+                    {srv.category_name || "Event service"}
+                  </span>
+                </div>
+                <div style={{ padding: 16 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                   <span className="badge badge-approved">
                     {srv.approval_status || "APPROVED"}
@@ -185,6 +273,7 @@ export function CatalogPage() {
                       {lnk.label || "Link"}
                     </a>
                   ))}
+                </div>
                 </div>
               </article>
             );
