@@ -29,6 +29,18 @@ const SERVICE_IMAGES = [
     url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=85",
   },
   {
+    keywords: ["entertainment", "animation", "live band", "band", "orchestre", "musician", "musique"],
+    url: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["beauty", "styling", "makeup", "maquillage", "coiffure", "hair", "salon"],
+    url: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
+    keywords: ["event management", "coordination", "planner", "planning", "organisateur", "organisation", "accueil", "cleaning", "nettoyage", "ceremony", "ceremonie"],
+    url: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85",
+  },
+  {
     keywords: ["gift", "souvenir", "souvenirs", "stationery", "invitation", "print"],
     url: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1200&q=85",
   },
@@ -49,6 +61,19 @@ const SERVICE_IMAGES = [
 const DEFAULT_SERVICE_IMAGE =
   "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=85";
 
+const SERVICE_FALLBACK_IMAGES = [
+  DEFAULT_SERVICE_IMAGE,
+  "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&q=85",
+  "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=85",
+];
+
 function getServiceImage(service) {
   const searchableText = [
     service?.category_name,
@@ -59,11 +84,20 @@ function getServiceImage(service) {
     .join(" ")
     .toLowerCase();
 
-  return (
-    SERVICE_IMAGES.find(({ keywords }) =>
-      keywords.some((keyword) => searchableText.includes(keyword))
-    )?.url || DEFAULT_SERVICE_IMAGE
+  const categoryImage = SERVICE_IMAGES.find(({ keywords }) =>
+    keywords.some((keyword) => searchableText.includes(keyword))
+  )?.url;
+
+  if (categoryImage) return categoryImage;
+
+  // Stable fallback: even an unknown/new service always receives a photo.
+  const identity = String(service?.id ?? service?.name ?? "event-service");
+  const hash = [...identity].reduce(
+    (total, character) => (total * 31 + character.charCodeAt(0)) >>> 0,
+    0
   );
+
+  return SERVICE_FALLBACK_IMAGES[hash % SERVICE_FALLBACK_IMAGES.length];
 }
 
 export function CatalogPage() {
