@@ -1,13 +1,20 @@
-FROM node:22-alpine
+FROM node:22-alpine AS build
 
 WORKDIR /app
-
 COPY package*.json ./
-
 RUN npm ci
-
 COPY . .
+RUN npm run lint && npm run build
 
-EXPOSE 5173
+FROM nginx:1.27-alpine
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+RUN apk add --no-cache gettext
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
+COPY runtime-config.js.template /usr/share/nginx/html/runtime-config.js.template
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
+ENV VITE_API_URL=""
+EXPOSE 80
+ENTRYPOINT ["/docker-entrypoint.sh"]
