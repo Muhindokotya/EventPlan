@@ -1,7 +1,9 @@
 const TOKEN_KEY = "eventplan_token";
 
+const RUNTIME_API_URL =
+  typeof window !== "undefined" ? window.__EVENTPLAN_CONFIG__?.API_URL : "";
 const RAW_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  RUNTIME_API_URL || import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const API_BASE_URL = RAW_BASE_URL.replace(/\/+$/, "");
 
